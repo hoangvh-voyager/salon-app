@@ -5,6 +5,7 @@ description: Tạo một module mới trong modules/ (model, migration, reposito
 
 # Tạo module mới
 
+0. Đọc `docs/product.md` (module này nằm ở đâu trong lộ trình) và `.claude/rules/tenancy.md`. Module nghiệp vụ nào cũng thuộc về một tiệm.
 1. Hỏi hoặc suy ra tên module (StudlyCase, số nhiều nếu là danh sách, ví dụ `Invoices`) và model chính (số ít, ví dụ `Invoice`).
 2. Tạo khung:
 
@@ -13,8 +14,9 @@ description: Tạo một module mới trong modules/ (model, migration, reposito
     php artisan module:enable Invoices
     ```
 
-3. Hoàn thiện theo thứ tự, mỗi bước theo mẫu ở `modules/Users`:
-    - Migration: thêm cột. Model: `#[Fillable([...])]`, casts, quan hệ.
+3. Hoàn thiện theo thứ tự, mỗi bước theo mẫu ở `modules/Catalog` (module nghiệp vụ theo tiệm):
+    - `module.json`: `"requires": ["Salons"]` (thêm module khác nếu dùng contract của nó).
+    - Migration: cột `salon_id` + các cột nghiệp vụ, unique theo tiệm. Model: `#[Fillable([...])]`, casts, quan hệ.
     - `module.json`: permissions (`invoices.view/create/update/delete`), `role_permissions` cho `admin`, mục `navigation` (icon có trong `moduleIcons` của `app-sidebar.tsx`, thiếu thì thêm).
     - Repository contract + bản Eloquent: chỉ query (tìm kiếm, lọc, sắp xếp, phân trang).
     - Service: luật nghiệp vụ, transaction, exception riêng trong `Exceptions/`.
@@ -22,9 +24,9 @@ description: Tạo một module mới trong modules/ (model, migration, reposito
     - FormRequest cho store/update.
     - Controller mỏng: `Gate::authorize`, gọi service/repository, `Inertia::render('Invoices::invoices/index')`.
     - Route resource trong `routes/web.php` của module.
-    - Trang React `index.tsx` và `form.tsx` trong `resources/js/pages/invoices/`, copy cấu trúc từ `modules/Users/resources/js/pages/users/`.
-    - Test feature: quyền (super admin, admin, member, khách), CRUD, luật nghiệp vụ, và module tắt thì 404.
+    - Trang React `index.tsx` và `form.tsx` trong `resources/js/pages/invoices/`, copy cấu trúc từ `modules/Catalog/resources/js/pages/services/`.
+    - Test feature: quyền (super admin, admin, member, khách), CRUD, luật nghiệp vụ, tiệm khác không chạm được, và module tắt thì 404.
 4. Chạy `php artisan migrate`, `php artisan module:enable Invoices` (để tạo permission mới), rồi skill `pre-push-check`.
-5. Ghi quyết định chính vào file context của nhánh (skill `pr-context`).
+5. Ghi quyết định chính vào file context của nhánh (skill `pr-context`) và cập nhật bảng "Trạng thái module" trong `docs/product.md`.
 
 Không sửa `app-sidebar.tsx` hay `Authorization.php` để thêm menu/permission cứng; mọi thứ đi qua `module.json`.
