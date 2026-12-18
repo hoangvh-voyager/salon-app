@@ -28,7 +28,7 @@ Khung gốc là starter kit React chính thức của Laravel 13, đã thêm ph�
 - **Users CRUD**: tìm theo tên/email, lọc theo role, sắp xếp, phân trang, thêm/sửa/xóa, gán nhiều role, đánh dấu email đã xác thực.
 - **Roles & permissions**: tạo role mới, tick permission theo module, xóa role tự tạo.
 - **Nền tảng cho tiệm spa, salon** (3 module đầu của sản phẩm đặt lịch):
-    - `Salons`: mỗi tiệm là một tenant, có chi nhánh và danh sách tài khoản làm trong tiệm. Super admin tạo tiệm và chọn tiệm để làm việc; tài khoản của tiệm chỉ thấy dữ liệu tiệm mình.
+    - `Salons`: mỗi tiệm là một tenant, có chi nhánh và danh sách tài khoản làm trong tiệm. Super admin tạo tiệm và chọn tiệm để làm việc. Tài khoản của tiệm mang role tiệm (`salon-owner`, `salon-manager`, `receptionist`, `technician`), chỉ thấy dữ liệu tiệm mình; chủ tiệm thêm người và đổi role ở trang Team.
     - `Catalog`: dịch vụ của tiệm, có nhóm, thời gian làm và giá (VND).
     - `Staff`: hồ sơ nhân viên, chức vụ, chi nhánh và những dịch vụ mỗi người làm được.
 - **Dashboard**: số users, users mới 7 ngày, email chưa xác thực, users mới nhất.

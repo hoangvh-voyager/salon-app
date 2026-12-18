@@ -8,6 +8,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Salons\Models\Salon;
 use Modules\Salons\Services\SessionCurrentSalon;
+use Modules\Salons\Support\SalonRoles;
 use Tests\Concerns\CreatesUsersWithRoles;
 use Tests\TestCase;
 
@@ -27,13 +28,15 @@ class SalonManagementTest extends TestCase
         $this->get(route('admin.salons.index'))->assertRedirect(route('login'));
     }
 
-    public function test_salon_admins_cannot_manage_salons()
+    public function test_salon_owners_cannot_manage_salons()
     {
-        $this->actingAs($this->admin())
+        $owner = $this->userWithRole(SalonRoles::OWNER);
+
+        $this->actingAs($owner)
             ->get(route('admin.salons.index'))
             ->assertForbidden();
 
-        $this->actingAs($this->admin())
+        $this->actingAs($owner)
             ->post(route('admin.salons.store'), ['name' => 'Sneaky Spa'])
             ->assertForbidden();
 
@@ -44,7 +47,7 @@ class SalonManagementTest extends TestCase
     {
         $salon = Salon::create(['name' => 'Lotus Spa', 'is_active' => true]);
         $salon->branches()->create(['name' => 'District 1', 'is_active' => true]);
-        $salon->members()->attach($this->admin()->id);
+        $salon->members()->attach($this->userWithRole(SalonRoles::OWNER)->id);
         Salon::create(['name' => 'Mai Nails', 'is_active' => true]);
 
         $this->actingAs($this->superAdmin())
@@ -61,7 +64,7 @@ class SalonManagementTest extends TestCase
 
     public function test_creating_a_salon_opens_its_first_branch_and_adds_its_people()
     {
-        $owner = $this->admin();
+        $owner = $this->userWithRole(SalonRoles::OWNER);
 
         $this->actingAs($this->superAdmin())
             ->post(route('admin.salons.store'), [
@@ -82,7 +85,7 @@ class SalonManagementTest extends TestCase
 
     public function test_a_person_can_work_in_one_salon_only()
     {
-        $owner = $this->admin();
+        $owner = $this->userWithRole(SalonRoles::OWNER);
         $first = Salon::create(['name' => 'Lotus Spa', 'is_active' => true]);
         $first->members()->attach($owner->id);
 
@@ -103,6 +106,27 @@ class SalonManagementTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame('Lotus Spa & Hair', $first->fresh()?->name);
+    }
+
+    public function test_platform_accounts_cannot_join_a_salon()
+    {
+        $admin = $this->admin();
+        $owner = $this->userWithRole(SalonRoles::OWNER);
+
+        $this->actingAs($this->superAdmin())
+            ->get(route('admin.salons.create'))
+            ->assertInertia(fn ($page) => $page
+                ->where('people', fn ($people) => collect($people)->pluck('id')->contains($owner->id)
+                    && ! collect($people)->pluck('id')->contains($admin->id)));
+
+        $this->actingAs($this->superAdmin())
+            ->post(route('admin.salons.store'), [
+                'name' => 'Lotus Spa',
+                'members' => [$admin->id],
+            ])
+            ->assertSessionHasErrors('members.0');
+
+        $this->assertDatabaseMissing('salons', ['name' => 'Lotus Spa']);
     }
 
     public function test_salon_input_is_validated()
@@ -185,7 +209,7 @@ class SalonManagementTest extends TestCase
 
     private function memberOf(Salon $salon): User
     {
-        $user = $this->admin();
+        $user = $this->userWithRole(SalonRoles::OWNER);
         $salon->members()->attach($user->id);
 
         return $user;

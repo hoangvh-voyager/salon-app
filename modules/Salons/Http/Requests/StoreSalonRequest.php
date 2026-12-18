@@ -2,6 +2,8 @@
 
 namespace Modules\Salons\Http\Requests;
 
+use App\Models\User;
+use App\Support\Authorization;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,7 +28,7 @@ class StoreSalonRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
             'members' => ['array'],
-            'members.*' => ['integer', 'distinct', Rule::exists('users', 'id'), $this->notInAnotherSalon()],
+            'members.*' => ['integer', 'distinct', Rule::exists('users', 'id'), $this->notInAnotherSalon(), $this->notPlatformAccount()],
         ];
     }
 
@@ -46,5 +48,20 @@ class StoreSalonRequest extends FormRequest
     protected function notInAnotherSalon(): Unique
     {
         return Rule::unique('salon_user', 'user_id');
+    }
+
+    /**
+     * Super admins and admins run the platform. Their permissions reach
+     * every salon, so they can't be put inside one.
+     */
+    protected function notPlatformAccount(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            $user = is_numeric($value) ? User::find((int) $value) : null;
+
+            if ($user?->hasAnyRole([Authorization::SUPER_ADMIN, Authorization::ADMIN])) {
+                $fail(__('Platform accounts can\'t work inside a salon.'));
+            }
+        };
     }
 }

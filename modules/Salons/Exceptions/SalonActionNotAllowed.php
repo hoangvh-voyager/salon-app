@@ -18,4 +18,14 @@ class SalonActionNotAllowed extends RuntimeException
     {
         return new self(__('A salon needs at least one branch, so the last one can\'t be deleted.'));
     }
+
+    public static function removeSelf(): self
+    {
+        return new self(__('You can\'t remove yourself from the team.'));
+    }
+
+    public static function lastOwner(): self
+    {
+        return new self(__('A salon needs at least one owner. Make someone else the owner first.'));
+    }
 }

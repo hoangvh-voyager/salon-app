@@ -13,23 +13,26 @@ Phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon tóc
 
 ## Vai trò người dùng
 
-| Vai trò               | Trong hệ thống                                                |
-| --------------------- | ------------------------------------------------------------- |
-| Chủ nền tảng          | `super-admin`: tạo tiệm, chọn tiệm để hỗ trợ                  |
-| Chủ tiệm, quản lý     | `admin` gắn với một tiệm qua `salon_user`                     |
-| Lễ tân, kỹ thuật viên | Hồ sơ `StaffMember`; tài khoản đăng nhập riêng sẽ làm sau     |
-| Khách của tiệm        | Chưa có; sẽ đặt lịch qua trang công khai, không cần tài khoản |
+| Vai trò            | Role            | Trong hệ thống                                              |
+| ------------------ | --------------- | ----------------------------------------------------------- |
+| Chủ nền tảng       | `super-admin`   | Tạo tiệm, chọn tiệm để hỗ trợ, làm được mọi việc            |
+| Nhân viên nền tảng | `admin`         | Quản lý tài khoản toàn hệ thống; không thuộc tiệm nào       |
+| Chủ tiệm           | `salon-owner`   | Mọi việc trong tiệm: chi nhánh, dịch vụ, nhân viên, đội ngũ |
+| Quản lý            | `salon-manager` | Dịch vụ, nhân viên; xem chi nhánh và đội ngũ                |
+| Lễ tân             | `receptionist`  | Xem dịch vụ và nhân viên (sẽ thêm lịch hẹn, khách hàng)     |
+| Kỹ thuật viên      | `technician`    | Xem dịch vụ (sẽ thêm lịch của mình, hoa hồng)               |
+| Khách của tiệm     | Chưa có         | Sẽ đặt lịch qua trang công khai, không cần tài khoản        |
 
-Role mẫu theo tiệm (chủ, quản lý, lễ tân, kỹ thuật viên) nằm trong lộ trình tháng 1.
+Tài khoản có role tiệm thuộc đúng một tiệm qua `salon_user`. Chủ tiệm tạo tài khoản cho người trong tiệm ở trang Team; super admin thêm chủ tiệm đầu tiên ở đó sau khi chọn tiệm. Hồ sơ nhân viên (`StaffMember`) vẫn tách khỏi tài khoản đăng nhập.
 
 ## Trạng thái module
 
 | Module                               | Làm gì                                                  | Trạng thái |
 | ------------------------------------ | ------------------------------------------------------- | ---------- |
-| `Salons`                             | Tiệm (tenant), chi nhánh, tài khoản thuộc tiệm          | Có         |
+| `Salons`                             | Tiệm (tenant), chi nhánh, đội ngũ và role theo tiệm     | Có         |
 | `Catalog`                            | Dịch vụ: nhóm, thời lượng, giá (VND)                    | Có         |
 | `Staff`                              | Hồ sơ nhân viên, chức vụ, chi nhánh, dịch vụ làm được   | Có         |
-| Role mẫu theo tiệm, audit log        | Quyền chi tiết trong tiệm, nhật ký thao tác             | Tháng 1    |
+| Audit log                            | Nhật ký ai làm gì, lúc nào trong tiệm                   | Tháng 1    |
 | Ca làm                               | Xếp ca theo tuần, ngày nghỉ; ca quyết định giờ trống    | Tháng 2    |
 | Lịch hẹn                             | Lịch theo nhân viên, chống trùng giờ, trạng thái hẹn    | Tháng 2    |
 | Khách hàng                           | Hồ sơ, lịch sử dịch vụ, ghi chú                         | Tháng 2    |

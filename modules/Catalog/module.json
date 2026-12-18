@@ -14,12 +14,20 @@
         ]
     },
     "role_permissions": {
-        "admin": [
+        "salon-owner": [
             "services.view",
             "services.create",
             "services.update",
             "services.delete"
-        ]
+        ],
+        "salon-manager": [
+            "services.view",
+            "services.create",
+            "services.update",
+            "services.delete"
+        ],
+        "receptionist": ["services.view"],
+        "technician": ["services.view"]
     },
     "navigation": [
         {

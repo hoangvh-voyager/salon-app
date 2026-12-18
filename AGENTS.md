@@ -73,7 +73,8 @@ Mỗi tiệm (`Salon`) là một tenant. Đây là luật quan trọng nhất c�
 - Module khác lấy tiệm hiện tại qua contract `Modules\Salons\Contracts\CurrentSalon` (`id()`, `branchOptions()`, `hasBranch()`), không dùng class trong module Salons. Khai báo `"requires": ["Salons"]` trong `module.json`.
 - Repository nhận `salonId` và luôn lọc theo nó; controller truyền `$salon->id()`, trả 404 khi người dùng chưa có tiệm.
 - Policy kiểm tra cả permission lẫn `$model->salon_id === $salon->id()`. FormRequest kiểm tra id liên quan (chi nhánh, dịch vụ, nhân viên) thuộc tiệm hiện tại.
-- Tài khoản của tiệm (role `admin`) thuộc đúng một tiệm qua bảng `salon_user`. Super admin không thuộc tiệm nào; họ chọn tiệm ở trang Salons (lưu trong session).
+- Tài khoản của tiệm mang role tiệm (`salon-owner`, `salon-manager`, `receptionist`, `technician`, xem `Modules\Salons\Support\SalonRoles`) và thuộc đúng một tiệm qua bảng `salon_user`. Module mới cấp quyền cho các role này trong `role_permissions` của `module.json`.
+- `super-admin` và `admin` là tài khoản nền tảng: không thuộc tiệm nào, không được cấp quyền nghiệp vụ của tiệm. Super admin chọn tiệm ở trang Salons (lưu trong session).
 - Test mỗi module có ít nhất một ca "tiệm khác không xem, sửa, xóa được".
 
 Từ vựng: tiệm = `Salon`, chi nhánh = `Branch`, dịch vụ = `Service`, nhân viên = `StaffMember` (hồ sơ làm việc, khác với tài khoản đăng nhập `User`).

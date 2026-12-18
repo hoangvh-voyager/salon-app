@@ -9,6 +9,7 @@ import {
     Store,
     UserCog,
     Users,
+    UsersRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -45,6 +46,7 @@ const moduleIcons: Record<string, LucideIcon> = {
     store: Store,
     'user-cog': UserCog,
     users: Users,
+    'users-round': UsersRound,
 };
 
 export function AppSidebar() {

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Salons\Models\Branch;
 use Modules\Salons\Models\Salon;
+use Modules\Salons\Support\SalonRoles;
 use Tests\Concerns\CreatesUsersWithRoles;
 use Tests\TestCase;
 
@@ -25,7 +26,7 @@ class BranchManagementTest extends TestCase
 
         $this->salon = Salon::create(['name' => 'Lotus Spa', 'is_active' => true]);
         $this->salon->branches()->create(['name' => 'District 1', 'is_active' => true]);
-        $this->owner = $this->admin();
+        $this->owner = $this->userWithRole(SalonRoles::OWNER);
         $this->salon->members()->attach($this->owner->id);
     }
 
@@ -52,9 +53,18 @@ class BranchManagementTest extends TestCase
                 ->where('can.create', true));
     }
 
-    public function test_an_admin_without_a_salon_gets_an_empty_page()
+    public function test_platform_admins_do_not_manage_branches()
     {
         $this->actingAs($this->admin())
+            ->get(route('admin.branches.index'))
+            ->assertForbidden();
+    }
+
+    public function test_an_owner_without_a_salon_gets_an_empty_page()
+    {
+        $owner = $this->userWithRole(SalonRoles::OWNER);
+
+        $this->actingAs($owner)
             ->get(route('admin.branches.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
@@ -62,9 +72,28 @@ class BranchManagementTest extends TestCase
                 ->where('branches', null)
                 ->where('can.create', false));
 
-        $this->actingAs($this->admin())
+        $this->actingAs($owner)
             ->get(route('admin.branches.create'))
             ->assertNotFound();
+    }
+
+    public function test_a_manager_sees_branches_but_cannot_change_them()
+    {
+        $manager = $this->userWithRole(SalonRoles::MANAGER);
+        $this->salon->members()->attach($manager->id);
+        $branch = Branch::where('salon_id', $this->salon->id)->firstOrFail();
+
+        $this->actingAs($manager)
+            ->get(route('admin.branches.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('branches.data', 1)
+                ->where('branches.data.0.can.update', false)
+                ->where('can.create', false));
+
+        $this->actingAs($manager)
+            ->put(route('admin.branches.update', $branch), ['name' => 'Renamed'])
+            ->assertForbidden();
     }
 
     public function test_staff_add_a_branch_to_their_salon()
@@ -91,7 +120,7 @@ class BranchManagementTest extends TestCase
             ->assertSessionHasErrors('name');
 
         $other = Salon::create(['name' => 'Mai Nails', 'is_active' => true]);
-        $otherOwner = $this->admin();
+        $otherOwner = $this->userWithRole(SalonRoles::OWNER);
         $other->members()->attach($otherOwner->id);
 
         $this->actingAs($otherOwner)
