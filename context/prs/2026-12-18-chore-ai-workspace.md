@@ -41,7 +41,7 @@ Repo `salon-app` được tách từ `laravel-admin-base` kèm 3 module Salons, 
 ## Kiểm tra
 
 - Prettier (cùng cấu hình với oxfmt: 80 cột, tab 4, nháy đơn) cho các file Markdown và JSON.
-- CI trên nhánh: xem phần dưới.
+- CI chạy tay trên nhánh (run 50255935073): cả 4 job xanh (lint, PHPStan, Pint, test trên PHP 8.3, 8.4, 8.5).
 
 ## Nguồn
 
