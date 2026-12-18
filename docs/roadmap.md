@@ -39,6 +39,8 @@ Một phase chỉ "xong" khi có đủ:
 
 **Mục tiêu:** có một bản chạy trên mạng, giao diện tiếng Việt, ai làm gì đều có vết, để cho tiệm xem thử.
 
+**Tình trạng:** output 1, 2, 3, 5 làm trong nhánh `feature/phase-1`. Output 4 chờ Bee thuê VPS, tên miền và dịch vụ email theo `docs/deploy.md` phần 1.
+
 **Output:**
 
 1. Giao diện tiếng Việt cho mọi trang hiện có (đăng nhập, Salons, Branches, Team, Services, Staff, Settings), dùng file ngôn ngữ của Laravel và một hàm dịch ở frontend; thông báo lỗi validation tiếng Việt. Ngôn ngữ theo `Q3`.

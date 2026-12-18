@@ -67,12 +67,15 @@ Mở http://localhost:8000 và đăng nhập:
 
 Đổi tài khoản này trong `.env` (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) trước khi seed, và đổi mật khẩu ngay sau lần đăng nhập đầu trên môi trường thật. Ở môi trường `local`, seeder tạo thêm 24 user mẫu.
 
-Build cho production:
+Muốn xem app với dữ liệu thật hơn (1 salon tóc và nail, 2 chi nhánh, 21 dịch vụ, 8 nhân viên, 4 tài khoản theo vai trò, mật khẩu `demo12345`):
 
 ```bash
-npm run build
-php artisan optimize
+php artisan db:seed --class=DemoSeeder
 ```
+
+Giao diện mặc định là tiếng Việt; mỗi người đổi sang tiếng Anh ở Settings > Giao diện.
+
+Đưa lên máy chủ thật (cài mới, cập nhật, sao lưu, khôi phục): xem [`docs/deploy.md`](docs/deploy.md).
 
 ## Biến môi trường
 
@@ -82,6 +85,8 @@ php artisan optimize
 | `ADMIN_DEFAULT_ROLE`                          | `user`                                     | Role gán cho người tự đăng ký                      |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Super Admin / admin@example.com / password | Super admin đầu tiên do seeder tạo                 |
 | `MODULES_DISABLED`                            | (trống)                                    | Tắt cứng module cho server này, ví dụ `Roles,Blog` |
+| `APP_LOCALE`                                  | `vi`                                       | Ngôn ngữ mặc định (`vi` hoặc `en`)                 |
+| `APP_DISPLAY_TIMEZONE`                        | `Asia/Ho_Chi_Minh`                         | Múi giờ hiển thị; database luôn lưu UTC            |
 
 ## Kiến trúc module
 

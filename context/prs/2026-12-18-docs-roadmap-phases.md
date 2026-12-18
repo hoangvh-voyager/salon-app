@@ -2,7 +2,7 @@
 
 - **Nhánh**: `docs/roadmap-phases`
 - **PR**: https://github.com/hoangvh-voyager/salon-app/pull/3
-- **Trạng thái**: chờ Bee review
+- **Trạng thái**: đã merge (7262d71)
 
 ## Mục tiêu
 
