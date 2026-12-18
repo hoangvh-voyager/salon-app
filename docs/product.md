@@ -2,6 +2,8 @@
 
 Tài liệu cho người và AI agent: sản phẩm này làm gì, cho ai, đang ở đâu. Cập nhật mục "Trạng thái module" mỗi khi một module được gộp vào `main`.
 
+Kế hoạch theo phase, output và tiêu chí xong của từng phase ở [`roadmap.md`](roadmap.md). Câu hỏi còn mở và kịch bản kiểm thử tay ở [`qa.md`](qa.md).
+
 ## Sản phẩm
 
 Phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon tóc, tiệm nail ở Việt Nam, bán thuê bao theo chi nhánh.
@@ -9,7 +11,7 @@ Phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon tóc
 - **Khách hàng:** tiệm 1 đến 3 chi nhánh, 3 đến 20 nhân viên, đang nhận lịch qua Zalo, sổ tay hoặc Excel và tính lương cuối tháng bằng tay.
 - **Một sản phẩm gộp:** lịch hẹn và nhân sự đi cùng nhau, vì ca làm quyết định giờ trống để khách đặt, và lương phần lớn là hoa hồng từ dịch vụ đã làm.
 - **Phần nhân sự chỉ cho nhân viên tiệm:** xếp ca, chấm công, hoa hồng, lương theo dịch vụ. Không làm thuế TNCN, BHXH hay phần mềm nhân sự chung.
-- **Còn mở:** nhắm loại tiệm nào trước (spa, salon tóc hay nail). Các module nền dùng chung cho cả ba.
+- **Còn mở:** nhắm loại tiệm nào trước (spa, salon tóc hay nail), xem `Q1` trong `qa.md`. Các module nền dùng chung cho cả ba.
 
 ## Vai trò người dùng
 
@@ -27,29 +29,29 @@ Tài khoản có role tiệm thuộc đúng một tiệm qua `salon_user`. Chủ
 
 ## Trạng thái module
 
-| Module                               | Làm gì                                                  | Trạng thái |
-| ------------------------------------ | ------------------------------------------------------- | ---------- |
-| `Salons`                             | Tiệm (tenant), chi nhánh, đội ngũ và role theo tiệm     | Có         |
-| `Catalog`                            | Dịch vụ: nhóm, thời lượng, giá (VND)                    | Có         |
-| `Staff`                              | Hồ sơ nhân viên, chức vụ, chi nhánh, dịch vụ làm được   | Có         |
-| Audit log                            | Nhật ký ai làm gì, lúc nào trong tiệm                   | Tháng 1    |
-| Ca làm                               | Xếp ca theo tuần, ngày nghỉ; ca quyết định giờ trống    | Tháng 2    |
-| Lịch hẹn                             | Lịch theo nhân viên, chống trùng giờ, trạng thái hẹn    | Tháng 2    |
-| Khách hàng                           | Hồ sơ, lịch sử dịch vụ, ghi chú                         | Tháng 2    |
-| Thanh toán tại quầy                  | Chốt dịch vụ, phiếu thu, VietQR, in hóa đơn khổ nhỏ     | Tháng 3    |
-| Hoa hồng và lương                    | Hoa hồng % hoặc cố định, lương cứng, thưởng, bảng lương | Tháng 3    |
-| Chấm công                            | Vào ca, ra ca bằng QR tại tiệm                          | Tháng 3    |
-| Trang đặt lịch công khai             | Link cho khách tự đặt, gắn lên Facebook, Zalo           | Tháng 4    |
-| Nhắc lịch, liệu trình, kho, thuê bao | Email/Zalo, gói nhiều buổi, mỹ phẩm, gói tháng cho tiệm | Sau MVP    |
+| Module                               | Làm gì                                                  | Phase   |
+| ------------------------------------ | ------------------------------------------------------- | ------- |
+| `Salons`                             | Tiệm (tenant), chi nhánh, đội ngũ và role theo tiệm     | Có      |
+| `Catalog`                            | Dịch vụ: nhóm, thời lượng, giá (VND)                    | Có      |
+| `Staff`                              | Hồ sơ nhân viên, chức vụ, chi nhánh, dịch vụ làm được   | Có      |
+| Audit log                            | Nhật ký ai làm gì, lúc nào trong tiệm                   | Phase 1 |
+| Ca làm                               | Xếp ca theo tuần, ngày nghỉ; ca quyết định giờ trống    | Phase 2 |
+| Lịch hẹn                             | Lịch theo nhân viên, chống trùng giờ, trạng thái hẹn    | Phase 3 |
+| Khách hàng                           | Hồ sơ, lịch sử dịch vụ, ghi chú                         | Phase 2 |
+| Thanh toán tại quầy                  | Chốt dịch vụ, phiếu thu, VietQR, in hóa đơn khổ nhỏ     | Phase 4 |
+| Hoa hồng và lương                    | Hoa hồng % hoặc cố định, lương cứng, thưởng, bảng lương | Phase 5 |
+| Chấm công                            | Vào ca, ra ca bằng QR tại tiệm                          | Phase 5 |
+| Trang đặt lịch công khai             | Link cho khách tự đặt, gắn lên Facebook, Zalo           | Phase 6 |
+| Nhắc lịch, liệu trình, kho, thuê bao | Email/Zalo, gói nhiều buổi, mỹ phẩm, gói tháng cho tiệm | Phase 8 |
 
-Thời gian là ước lượng cho một người làm 15 đến 20 giờ mỗi tuần.
+Thứ tự và ước lượng thời gian của từng phase ở `roadmap.md` (một người làm 15 đến 20 giờ mỗi tuần).
 
 ## Nguyên tắc thiết kế
 
 - Giao diện điện thoại phải dùng tốt từ đầu: lễ tân và kỹ thuật viên dùng điện thoại nhiều hơn máy tính.
 - Tiền lưu bằng số nguyên VND (cột `unsignedInteger` hoặc `unsignedBigInteger`), không dùng số thực.
 - Mỗi tiệm tính hoa hồng một kiểu: hỏi kỹ trước khi thiết kế bảng hoa hồng và lương.
-- Giao diện đang tiếng Anh; sẽ chuyển sang tiếng Việt trước khi cho tiệm dùng thử.
+- Giao diện đang tiếng Anh; chuyển sang tiếng Việt ở phase 1, trước khi cho tiệm dùng thử.
 
 ## Điểm khác biệt muốn thử
 

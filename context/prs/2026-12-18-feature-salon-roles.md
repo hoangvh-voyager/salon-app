@@ -2,7 +2,7 @@
 
 - **Nhánh**: `feature/salon-roles`
 - **PR**: https://github.com/hoangvh-voyager/salon-app/pull/2
-- **Trạng thái**: chờ review, Bee chọn chỉ mở PR
+- **Trạng thái**: đã merge (squash, 4188db3)
 
 ## Mục tiêu
 
