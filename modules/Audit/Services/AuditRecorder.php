@@ -3,7 +3,6 @@
 namespace Modules\Audit\Services;
 
 use App\Contracts\Auditable;
-use App\Models\User;
 use App\Modules\ModuleManager;
 use BackedEnum;
 use DateTimeInterface;
@@ -75,7 +74,7 @@ class AuditRecorder
         AuditLog::create([
             'salon_id' => $model->auditSalonId() ?? $this->salon->id(),
             'user_id' => $user->getAuthIdentifier(),
-            'user_name' => $user instanceof User ? $user->name : null,
+            'user_name' => $user->name,
             'event' => $event,
             'subject_type' => class_basename($model),
             'subject_id' => is_int($id) ? $id : null,

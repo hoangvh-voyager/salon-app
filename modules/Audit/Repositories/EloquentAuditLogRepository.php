@@ -2,7 +2,7 @@
 
 namespace Modules\Audit\Repositories;
 
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Modules\Audit\Models\AuditLog;
 use Modules\Audit\Repositories\Contracts\AuditLogRepository;
@@ -34,7 +34,7 @@ class EloquentAuditLogRepository implements AuditLogRepository
 
     public function actorsForSalon(int $salonId): array
     {
-        return AuditLog::query()
+        return array_values(AuditLog::query()
             ->where('salon_id', $salonId)
             ->whereNotNull('user_id')
             ->selectRaw('user_id, max(user_name) as user_name')
@@ -45,7 +45,6 @@ class EloquentAuditLogRepository implements AuditLogRepository
                 'id' => (int) $log->user_id,
                 'name' => (string) $log->user_name,
             ])
-            ->values()
-            ->all();
+            ->all());
     }
 }

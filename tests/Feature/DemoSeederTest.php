@@ -50,7 +50,7 @@ class DemoSeederTest extends TestCase
         $this->assertSame(4, User::count());
         $this->assertSame(
             DB::table('staff_member_service')->count(),
-            DB::table('staff_member_service')->distinct()->count(['staff_member_id', 'service_id']),
+            DB::table('staff_member_service')->select('staff_member_id', 'service_id')->distinct()->get()->count(),
         );
     }
 

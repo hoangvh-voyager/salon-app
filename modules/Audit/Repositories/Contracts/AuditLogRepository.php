@@ -2,7 +2,7 @@
 
 namespace Modules\Audit\Repositories\Contracts;
 
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Audit\Models\AuditLog;
 
 interface AuditLogRepository
