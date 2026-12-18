@@ -1,8 +1,8 @@
 # Role theo tiệm và trang Team
 
 - **Nhánh**: `feature/salon-roles`
-- **PR**: chưa mở
-- **Trạng thái**: chờ Bee quyết định mở PR hay merge
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/2
+- **Trạng thái**: chờ review, Bee chọn chỉ mở PR
 
 ## Mục tiêu
 
