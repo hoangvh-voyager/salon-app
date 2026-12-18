@@ -1,7 +1,7 @@
 # Sắp xếp thư mục làm việc với AI cho Salon App
 
 - **Nhánh**: `chore/ai-workspace`
-- **PR**: chưa mở
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/1
 - **Trạng thái**: chờ review
 
 ## Mục tiêu
