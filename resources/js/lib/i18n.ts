@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { useCallback } from 'react';
 
 type Dictionary = Record<string, string>;
 
@@ -53,11 +54,11 @@ export function intlLocale(locale: string): string {
 
 export function useTranslation() {
     const { locale } = usePage().props;
-
-    return {
-        locale,
-        intlLocale: intlLocale(locale),
-        t: (key: string, replacements?: Replacements) =>
+    const t = useCallback(
+        (key: string, replacements?: Replacements) =>
             translate(locale, key, replacements),
-    };
+        [locale],
+    );
+
+    return { locale, intlLocale: intlLocale(locale), t };
 }

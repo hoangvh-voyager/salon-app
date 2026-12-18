@@ -3,8 +3,9 @@ import { Lock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import ConfirmDelete from '@/components/admin/confirm-delete';
 import PageHeader from '@/components/admin/page-header';
-import RoleBadge from '@/components/admin/role-badge';
+import RoleBadge, { roleLabel } from '@/components/admin/role-badge';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n';
 import roles from '@/routes/admin/roles';
 
 type RoleRow = {
@@ -23,21 +24,24 @@ type Props = {
 
 export default function RolesIndex({ roles: rows, can }: Props) {
     const [deleting, setDeleting] = useState<RoleRow | null>(null);
+    const { t } = useTranslation();
 
     return (
         <>
-            <Head title="Roles & permissions" />
+            <Head title={t('Roles & permissions')} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
                 <PageHeader
-                    title="Roles & permissions"
-                    description="A role is a named set of permissions. Give people roles on the Users page; the super admin role always has every permission."
+                    title={t('Roles & permissions')}
+                    description={t(
+                        'A role is a named set of permissions. Give people roles on the Users page; the super admin role always has every permission.',
+                    )}
                     actions={
                         can.create && (
                             <Button asChild>
                                 <Link href={roles.create()}>
                                     <Plus />
-                                    Add role
+                                    {t('Add role')}
                                 </Link>
                             </Button>
                         )
@@ -50,16 +54,18 @@ export default function RolesIndex({ roles: rows, can }: Props) {
                             <thead className="bg-muted/50 text-[13px] text-muted-foreground">
                                 <tr>
                                     <th className="px-4 py-3 font-medium">
-                                        Role
+                                        {t('Role')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        Permissions
+                                        {t('Permissions')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        People
+                                        {t('People')}
                                     </th>
                                     <th className="w-28 px-4 py-3">
-                                        <span className="sr-only">Actions</span>
+                                        <span className="sr-only">
+                                            {t('Actions')}
+                                        </span>
                                     </th>
                                 </tr>
                             </thead>
@@ -78,14 +84,14 @@ export default function RolesIndex({ roles: rows, can }: Props) {
                                                             className="size-3"
                                                             aria-hidden="true"
                                                         />
-                                                        System
+                                                        {t('System')}
                                                     </span>
                                                 )}
                                             </div>
                                         </td>
                                         <td className="tabular px-4 py-3">
                                             {role.name === 'super-admin'
-                                                ? 'All'
+                                                ? t('All')
                                                 : role.permissions_count}
                                         </td>
                                         <td className="tabular px-4 py-3">
@@ -103,7 +109,12 @@ export default function RolesIndex({ roles: rows, can }: Props) {
                                                             href={roles.edit(
                                                                 role.id,
                                                             )}
-                                                            aria-label={`Edit ${role.name}`}
+                                                            aria-label={t(
+                                                                'Edit :name',
+                                                                {
+                                                                    name: role.name,
+                                                                },
+                                                            )}
                                                         >
                                                             <Pencil />
                                                         </Link>
@@ -113,7 +124,12 @@ export default function RolesIndex({ roles: rows, can }: Props) {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        aria-label={`Delete ${role.name}`}
+                                                        aria-label={t(
+                                                            'Delete :name',
+                                                            {
+                                                                name: role.name,
+                                                            },
+                                                        )}
                                                         onClick={() =>
                                                             setDeleting(role)
                                                         }
@@ -134,14 +150,21 @@ export default function RolesIndex({ roles: rows, can }: Props) {
             <ConfirmDelete
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title={`Delete the ${deleting?.name ?? ''} role?`}
+                title={t('Delete the :name role?', {
+                    name: deleting ? t(roleLabel(deleting.name)) : '',
+                })}
                 description={
                     deleting && deleting.users_count > 0
-                        ? `${deleting.users_count} ${deleting.users_count === 1 ? 'person loses' : 'people lose'} the permissions this role gave them.`
-                        : 'Nobody has this role, so no one loses access.'
+                        ? t(
+                              deleting.users_count === 1
+                                  ? ':count person loses the permissions this role gave them.'
+                                  : ':count people lose the permissions this role gave them.',
+                              { count: deleting.users_count },
+                          )
+                        : t('Nobody has this role, so no one loses access.')
                 }
                 action={deleting ? roles.destroy(deleting.id) : null}
-                confirmLabel="Delete role"
+                confirmLabel={t('Delete role')}
             />
         </>
     );

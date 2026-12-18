@@ -226,8 +226,7 @@ export default function AuditIndex({
                                     </div>
                                     <p className="text-[13px] text-muted-foreground">
                                         {t(':person on :time', {
-                                            person:
-                                                log.user ?? t('Someone'),
+                                            person: log.user ?? t('Someone'),
                                             time: dateTime.format(
                                                 new Date(log.created_at),
                                             ),

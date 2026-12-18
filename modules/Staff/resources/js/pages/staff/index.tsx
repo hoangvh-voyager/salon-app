@@ -14,6 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n';
 import staffRoutes from '@/routes/admin/staff';
 import type { Paginated } from '@/types';
 import { positionLabel } from '../../lib/positions';
@@ -53,6 +54,7 @@ export default function StaffIndex({
     branches,
     can,
 }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search);
     const [deleting, setDeleting] = useState<StaffRow | null>(null);
     const firstRender = useRef(true);
@@ -92,22 +94,27 @@ export default function StaffIndex({
 
     return (
         <>
-            <Head title="Staff" />
+            <Head title={t('Staff')} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
                 <PageHeader
-                    title="Staff"
+                    title={t('Staff')}
                     description={
                         salon
-                            ? `The people who work at ${salon.name}, where they work and what they can do.`
-                            : 'The people who work in a salon, where they work and what they can do.'
+                            ? t(
+                                  'The people who work at :salon, where they work and what they can do.',
+                                  { salon: salon.name },
+                              )
+                            : t(
+                                  'The people who work in a salon, where they work and what they can do.',
+                              )
                     }
                     actions={
                         can.create && (
                             <Button asChild>
                                 <Link href={staffRoutes.create()}>
                                     <Plus />
-                                    Add staff member
+                                    {t('Add staff member')}
                                 </Link>
                             </Button>
                         )
@@ -124,7 +131,7 @@ export default function StaffIndex({
                                     htmlFor="staff-search"
                                     className="sr-only"
                                 >
-                                    Search staff
+                                    {t('Search staff')}
                                 </label>
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
@@ -132,7 +139,9 @@ export default function StaffIndex({
                                     type="search"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search by name, phone or email"
+                                    placeholder={t(
+                                        'Search by name, phone or email',
+                                    )}
                                     className="pl-9"
                                 />
                             </div>
@@ -140,7 +149,7 @@ export default function StaffIndex({
                                 htmlFor="position-filter"
                                 className="sr-only"
                             >
-                                Filter by job
+                                {t('Filter by job')}
                             </label>
                             <select
                                 id="position-filter"
@@ -150,7 +159,7 @@ export default function StaffIndex({
                                 }
                                 className={selectClass}
                             >
-                                <option value="">All jobs</option>
+                                <option value="">{t('All jobs')}</option>
                                 {positions.map((position) => (
                                     <option key={position} value={position}>
                                         {positionLabel(position)}
@@ -163,7 +172,7 @@ export default function StaffIndex({
                                         htmlFor="branch-filter"
                                         className="sr-only"
                                     >
-                                        Filter by branch
+                                        {t('Filter by branch')}
                                     </label>
                                     <select
                                         id="branch-filter"
@@ -180,7 +189,9 @@ export default function StaffIndex({
                                         }
                                         className={selectClass}
                                     >
-                                        <option value="">All branches</option>
+                                        <option value="">
+                                            {t('All branches')}
+                                        </option>
                                         {branches.map((branch) => (
                                             <option
                                                 key={branch.id}
@@ -199,20 +210,20 @@ export default function StaffIndex({
                                 <thead className="bg-muted/50 text-[13px] text-muted-foreground">
                                     <tr>
                                         <th className="px-4 py-3 font-medium">
-                                            Name
+                                            {t('Name')}
                                         </th>
                                         <th className="px-4 py-3 font-medium">
-                                            Job
+                                            {t('Job')}
                                         </th>
                                         <th className="hidden px-4 py-3 font-medium md:table-cell">
-                                            Branch
+                                            {t('Branch')}
                                         </th>
                                         <th className="hidden px-4 py-3 font-medium md:table-cell">
-                                            Services
+                                            {t('Services')}
                                         </th>
                                         <th className="w-12 px-4 py-3">
                                             <span className="sr-only">
-                                                Actions
+                                                {t('Actions')}
                                             </span>
                                         </th>
                                     </tr>
@@ -230,7 +241,7 @@ export default function StaffIndex({
                                                     </span>
                                                     {!member.is_active && (
                                                         <Badge variant="outline">
-                                                            Left
+                                                            {t('Left')}
                                                         </Badge>
                                                     )}
                                                 </span>
@@ -259,7 +270,12 @@ export default function StaffIndex({
                                                             <Button
                                                                 variant="ghost"
                                                                 size="icon"
-                                                                aria-label={`Actions for ${member.name}`}
+                                                                aria-label={t(
+                                                                    'Actions for :name',
+                                                                    {
+                                                                        name: member.name,
+                                                                    },
+                                                                )}
                                                             >
                                                                 <MoreHorizontal />
                                                             </Button>
@@ -279,7 +295,9 @@ export default function StaffIndex({
                                                                         )}
                                                                     >
                                                                         <Pencil />
-                                                                        Edit
+                                                                        {t(
+                                                                            'Edit',
+                                                                        )}
                                                                     </Link>
                                                                 </DropdownMenuItem>
                                                             )}
@@ -296,7 +314,9 @@ export default function StaffIndex({
                                                                         }
                                                                     >
                                                                         <Trash2 />
-                                                                        Remove
+                                                                        {t(
+                                                                            'Remove',
+                                                                        )}
                                                                     </DropdownMenuItem>
                                                                 </>
                                                             )}
@@ -313,19 +333,23 @@ export default function StaffIndex({
                                 <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
                                     <p className="font-medium">
                                         {filtered
-                                            ? 'No one matches these filters'
-                                            : 'No staff yet'}
+                                            ? t('No one matches these filters')
+                                            : t('No staff yet')}
                                     </p>
                                     <p className="max-w-sm text-sm text-muted-foreground">
                                         {filtered
-                                            ? 'Try another name, or clear the filters.'
-                                            : 'Add the people who work here, then pick the services each one can do.'}
+                                            ? t(
+                                                  'Try another name, or clear the filters.',
+                                              )
+                                            : t(
+                                                  'Add the people who work here, then pick the services each one can do.',
+                                              )}
                                     </p>
                                 </div>
                             )}
                         </div>
 
-                        <Pagination page={page} noun="staff" />
+                        <Pagination page={page} noun={t('staff')} />
                     </div>
                 )}
             </div>
@@ -333,7 +357,9 @@ export default function StaffIndex({
             <ConfirmDelete
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title={`Remove ${deleting?.name ?? 'this person'}?`}
+                title={t('Remove :name?', {
+                    name: deleting?.name ?? t('this person'),
+                })}
                 description={
                     <>
                         Their profile is deleted. If they only left the salon,
@@ -341,19 +367,22 @@ export default function StaffIndex({
                     </>
                 }
                 action={deleting ? staffRoutes.destroy(deleting.id) : null}
-                confirmLabel="Remove"
+                confirmLabel={t('Remove')}
             />
         </>
     );
 }
 
 function NoSalon() {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-16 text-center shadow-xs">
-            <p className="font-medium">You don't work in a salon yet</p>
+            <p className="font-medium">{t("You don't work in a salon yet")}</p>
             <p className="max-w-sm text-sm text-muted-foreground">
-                Ask the platform team to add your account to a salon. Super
-                admins pick a salon to work in from the Salons page.
+                {t(
+                    'Ask the platform team to add your account to a salon. Super admins pick a salon to work in from the Salons page.',
+                )}
             </p>
         </div>
     );

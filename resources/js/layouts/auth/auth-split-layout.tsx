@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { useTranslation } from '@/lib/i18n';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -13,6 +14,7 @@ export default function AuthSplitLayout({
     description,
 }: AuthLayoutProps) {
     const { name } = usePage().props;
+    const { t } = useTranslation();
 
     return (
         <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
@@ -34,11 +36,11 @@ export default function AuthSplitLayout({
                             style={{ '--enter-step': 1 } as React.CSSProperties}
                         >
                             <h1 className="text-[28px] leading-tight font-semibold tracking-tight text-balance">
-                                {title}
+                                {title ? t(title) : null}
                             </h1>
                             {description && (
                                 <p className="text-[15px] leading-relaxed text-muted-foreground">
-                                    {description}
+                                    {t(description)}
                                 </p>
                             )}
                         </div>
@@ -63,25 +65,30 @@ export default function AuthSplitLayout({
 
 const previewRows = [
     {
-        name: 'Linh Tran',
-        email: 'linh@company.example',
-        role: 'Admin',
+        name: 'Linh Trần',
+        email: 'linh@salon.example',
+        role: 'Salon owner',
         on: true,
     },
     {
-        name: 'Minh Pham',
-        email: 'minh@company.example',
-        role: 'Editor',
+        name: 'Minh Phạm',
+        email: 'minh@salon.example',
+        role: 'Receptionist',
         on: true,
     },
-    { name: 'An Nguyen', email: 'an@company.example', role: 'User', on: false },
+    {
+        name: 'An Nguyễn',
+        email: 'an@salon.example',
+        role: 'Technician',
+        on: false,
+    },
 ];
 
 const previewPermissions = [
-    { label: 'View users', on: true },
-    { label: 'Create users', on: true },
-    { label: 'Edit users', on: true },
-    { label: 'Delete users', on: false },
+    { label: 'View services', on: true },
+    { label: 'Add services', on: true },
+    { label: 'Edit services', on: true },
+    { label: 'Delete services', on: false },
 ];
 
 /**
@@ -89,6 +96,8 @@ const previewPermissions = [
  * the theme. Decorative: screen readers skip it.
  */
 function AdminPreview() {
+    const { t } = useTranslation();
+
     return (
         <aside
             aria-hidden="true"
@@ -110,7 +119,7 @@ function AdminPreview() {
                     className="enter mb-8 max-w-[26ch] text-[32px] leading-[1.15] font-semibold tracking-tight text-balance text-white"
                     style={{ '--enter-step': 2 } as React.CSSProperties}
                 >
-                    Decide who gets in, and what they can do.
+                    {t('Your salon team, each with the right access.')}
                 </p>
 
                 <div
@@ -118,9 +127,11 @@ function AdminPreview() {
                     style={{ '--enter-step': 3 } as React.CSSProperties}
                 >
                     <div className="flex items-center justify-between border-b border-[oklch(0.9_0.006_85)] px-5 py-3.5">
-                        <span className="text-sm font-semibold">Users</span>
+                        <span className="text-sm font-semibold">
+                            {t('Team')}
+                        </span>
                         <span className="rounded-md bg-[oklch(0.5_0.095_178)] px-2.5 py-1 text-xs font-medium text-white">
-                            Add user
+                            {t('Add member')}
                         </span>
                     </div>
                     <ul className="divide-y divide-[oklch(0.92_0.006_85)]">
@@ -144,7 +155,7 @@ function AdminPreview() {
                                     </span>
                                 </span>
                                 <span className="rounded-full border border-[oklch(0.9_0.006_85)] px-2 py-0.5 text-xs">
-                                    {row.role}
+                                    {t(row.role)}
                                 </span>
                                 <span
                                     className={
@@ -165,10 +176,13 @@ function AdminPreview() {
                 >
                     <div className="mb-3 flex items-center justify-between">
                         <span className="text-[13px] font-medium">
-                            Editor role
+                            {t('Receptionist')}
                         </span>
                         <span className="text-xs text-white/60">
-                            3 of 4 permissions
+                            {t(':count of :total permissions', {
+                                count: 3,
+                                total: 4,
+                            })}
                         </span>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -206,7 +220,7 @@ function AdminPreview() {
                                         </svg>
                                     )}
                                 </span>
-                                {permission.label}
+                                {t(permission.label)}
                             </span>
                         ))}
                     </div>

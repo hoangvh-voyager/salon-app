@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import branches from '@/routes/admin/branches';
 
 type EditableBranch = {
@@ -24,6 +25,7 @@ type Props = {
 };
 
 export default function BranchForm({ branch, salon }: Props) {
+    const { t } = useTranslation();
     const editing = branch !== null;
     const action = editing
         ? BranchController.update.form(branch.id)
@@ -31,7 +33,13 @@ export default function BranchForm({ branch, salon }: Props) {
 
     return (
         <>
-            <Head title={editing ? `Edit ${branch.name}` : 'Add branch'} />
+            <Head
+                title={
+                    editing
+                        ? t('Edit :name', { name: branch.name })
+                        : t('Add branch')
+                }
+            />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
                 <Link
@@ -39,11 +47,11 @@ export default function BranchForm({ branch, salon }: Props) {
                     className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" />
-                    All branches
+                    {t('All branches')}
                 </Link>
 
                 <PageHeader
-                    title={editing ? branch.name : 'Add branch'}
+                    title={editing ? branch.name : t('Add branch')}
                     description={salon ? salon.name : undefined}
                 />
 
@@ -56,7 +64,7 @@ export default function BranchForm({ branch, salon }: Props) {
                         <>
                             <section className="grid gap-5 px-5 py-6 md:px-6">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="name">Name</Label>
+                                    <Label htmlFor="name">{t('Name')}</Label>
                                     <Input
                                         id="name"
                                         name="name"
@@ -69,7 +77,9 @@ export default function BranchForm({ branch, salon }: Props) {
                                 </div>
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <div className="grid gap-2">
-                                        <Label htmlFor="phone">Phone</Label>
+                                        <Label htmlFor="phone">
+                                            {t('Phone')}
+                                        </Label>
                                         <Input
                                             id="phone"
                                             name="phone"
@@ -80,7 +90,9 @@ export default function BranchForm({ branch, salon }: Props) {
                                         <InputError message={errors.phone} />
                                     </div>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="address">Address</Label>
+                                        <Label htmlFor="address">
+                                            {t('Address')}
+                                        </Label>
                                         <Input
                                             id="address"
                                             name="address"
@@ -101,10 +113,12 @@ export default function BranchForm({ branch, salon }: Props) {
                                     />
                                     <span>
                                         <span className="font-medium">
-                                            Branch is open
+                                            {t('Branch is open')}
                                         </span>
                                         <span className="block text-muted-foreground">
-                                            Closed branches take no bookings.
+                                            {t(
+                                                'Closed branches take no bookings.',
+                                            )}
                                         </span>
                                     </span>
                                 </label>
@@ -112,11 +126,15 @@ export default function BranchForm({ branch, salon }: Props) {
 
                             <div className="flex flex-col-reverse gap-2 border-t bg-muted/30 px-5 py-4 sm:flex-row sm:justify-end md:px-6">
                                 <Button variant="outline" asChild>
-                                    <Link href={branches.index()}>Cancel</Link>
+                                    <Link href={branches.index()}>
+                                        {t('Cancel')}
+                                    </Link>
                                 </Button>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
-                                    {editing ? 'Save changes' : 'Create branch'}
+                                    {editing
+                                        ? t('Save changes')
+                                        : t('Create branch')}
                                 </Button>
                             </div>
                         </>
