@@ -98,11 +98,15 @@ export default function AuditIndex({
             return value ? t('Yes') : t('No');
         }
 
-        if (typeof value === 'object') {
-            return JSON.stringify(value);
+        if (typeof value === 'string') {
+            return value;
         }
 
-        return String(value);
+        if (typeof value === 'number' || typeof value === 'bigint') {
+            return value.toString();
+        }
+
+        return JSON.stringify(value);
     };
 
     return (
