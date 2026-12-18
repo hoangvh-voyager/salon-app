@@ -1,7 +1,7 @@
 # Phase 1: giao diện tiếng Việt, nhật ký hoạt động, dữ liệu mẫu, tài liệu triển khai
 
 - **Nhánh**: `feature/phase-1`
-- **PR**: (điền khi mở)
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/4
 - **Trạng thái**: chờ review
 
 ## Mục tiêu
