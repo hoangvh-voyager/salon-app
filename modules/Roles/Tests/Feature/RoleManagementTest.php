@@ -28,7 +28,8 @@ class RoleManagementTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Roles::roles/index')
-                ->has('roles', 3)
+                // The 3 system roles and the 4 salon roles of the Salons module.
+                ->has('roles', 7)
                 ->where('can.create', false));
 
         $this->actingAs($admin)->get(route('admin.roles.create'))->assertForbidden();

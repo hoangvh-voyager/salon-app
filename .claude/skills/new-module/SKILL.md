@@ -17,7 +17,7 @@ description: Tạo một module mới trong modules/ (model, migration, reposito
 3. Hoàn thiện theo thứ tự, mỗi bước theo mẫu ở `modules/Catalog` (module nghiệp vụ theo tiệm):
     - `module.json`: `"requires": ["Salons"]` (thêm module khác nếu dùng contract của nó).
     - Migration: cột `salon_id` + các cột nghiệp vụ, unique theo tiệm. Model: `#[Fillable([...])]`, casts, quan hệ.
-    - `module.json`: permissions (`invoices.view/create/update/delete`), `role_permissions` cho `admin`, mục `navigation` (icon có trong `moduleIcons` của `app-sidebar.tsx`, thiếu thì thêm).
+    - `module.json`: permissions (`invoices.view/create/update/delete`), `role_permissions` cho các role tiệm (`salon-owner`, `salon-manager`, và `receptionist`, `technician` nếu họ cần xem), không cấp cho `admin`, mục `navigation` (icon có trong `moduleIcons` của `app-sidebar.tsx`, thiếu thì thêm).
     - Repository contract + bản Eloquent: chỉ query (tìm kiếm, lọc, sắp xếp, phân trang).
     - Service: luật nghiệp vụ, transaction, exception riêng trong `Exceptions/`.
     - Policy trong `Policies/`, khai báo ở `$policies` của provider.

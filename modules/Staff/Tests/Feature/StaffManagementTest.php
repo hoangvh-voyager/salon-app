@@ -29,7 +29,7 @@ class StaffManagementTest extends TestCase
 
         $this->salonId = $this->insert('salons', ['name' => 'Lotus Spa', 'is_active' => true]);
         $this->branchId = $this->insert('branches', ['salon_id' => $this->salonId, 'name' => 'District 1', 'is_active' => true]);
-        $this->owner = $this->admin();
+        $this->owner = $this->userWithRole('salon-owner');
         DB::table('salon_user')->insert(['salon_id' => $this->salonId, 'user_id' => $this->owner->id]);
     }
 

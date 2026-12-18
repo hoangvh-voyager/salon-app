@@ -167,7 +167,7 @@ class ServiceManagementTest extends TestCase
 
     private function staffOf(int $salonId): User
     {
-        $user = $this->admin();
+        $user = $this->userWithRole('salon-owner');
         DB::table('salon_user')->insert(['salon_id' => $salonId, 'user_id' => $user->id]);
 
         return $user;

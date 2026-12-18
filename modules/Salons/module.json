@@ -1,6 +1,6 @@
 {
     "name": "Salons",
-    "description": "Salons (each one a tenant), their branches and the people who work in each salon.",
+    "description": "Salons (each one a tenant), their branches, the people who sign in to each salon and the salon roles they hold.",
     "priority": 30,
     "enabled": true,
     "providers": ["Modules\\Salons\\Providers\\SalonsServiceProvider"],
@@ -17,15 +17,21 @@
             "branches.create",
             "branches.update",
             "branches.delete"
-        ]
+        ],
+        "team": ["team.view", "team.create", "team.update", "team.delete"]
     },
     "role_permissions": {
-        "admin": [
+        "salon-owner": [
             "branches.view",
             "branches.create",
             "branches.update",
-            "branches.delete"
-        ]
+            "branches.delete",
+            "team.view",
+            "team.create",
+            "team.update",
+            "team.delete"
+        ],
+        "salon-manager": ["branches.view", "team.view"]
     },
     "navigation": [
         {
@@ -40,6 +46,13 @@
             "route": "admin.branches.index",
             "icon": "map-pin",
             "permission": "branches.view",
+            "group": "Salon"
+        },
+        {
+            "title": "Team",
+            "route": "admin.team.index",
+            "icon": "users-round",
+            "permission": "team.view",
             "group": "Salon"
         }
     ]

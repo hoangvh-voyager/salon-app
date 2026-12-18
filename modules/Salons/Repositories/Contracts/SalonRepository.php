@@ -3,6 +3,7 @@
 namespace Modules\Salons\Repositories\Contracts;
 
 use App\Core\Repositories\Contracts\Repository;
+use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Salons\Models\Salon;
 
@@ -31,7 +32,8 @@ interface SalonRepository extends Repository
 
     /**
      * Accounts that can be added to the salon: everyone who doesn't work in
-     * another salon yet. Super admins run the platform and are left out.
+     * another salon yet. Platform accounts (super admins and admins) are
+     * left out, because their permissions reach every salon.
      *
      * @return list<array{id: int, name: string, email: string}>
      */
@@ -41,4 +43,16 @@ interface SalonRepository extends Repository
      * @param  list<int>  $userIds
      */
     public function syncMembers(Salon $salon, array $userIds): void;
+
+    /**
+     * The accounts of one salon for the team page, with their roles.
+     *
+     * @param  array{search: string}  $filters
+     * @return LengthAwarePaginator<int, User>
+     */
+    public function paginateMembers(int $salonId, array $filters, int $perPage): LengthAwarePaginator;
+
+    public function countMembersWithRole(int $salonId, string $role): int;
+
+    public function addMember(int $salonId, int $userId): void;
 }

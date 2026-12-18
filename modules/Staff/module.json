@@ -9,7 +9,19 @@
         "staff": ["staff.view", "staff.create", "staff.update", "staff.delete"]
     },
     "role_permissions": {
-        "admin": ["staff.view", "staff.create", "staff.update", "staff.delete"]
+        "salon-owner": [
+            "staff.view",
+            "staff.create",
+            "staff.update",
+            "staff.delete"
+        ],
+        "salon-manager": [
+            "staff.view",
+            "staff.create",
+            "staff.update",
+            "staff.delete"
+        ],
+        "receptionist": ["staff.view"]
     },
     "navigation": [
         {

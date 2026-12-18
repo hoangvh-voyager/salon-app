@@ -60,7 +60,7 @@ class EloquentSalonRepository extends EloquentRepository implements SalonReposit
     {
         /** @var list<array{id: int, name: string, email: string}> $options */
         $options = User::query()
-            ->whereDoesntHave('roles', fn (Builder $q) => $q->where('name', Authorization::SUPER_ADMIN))
+            ->whereDoesntHave('roles', fn (Builder $q) => $q->whereIn('name', [Authorization::SUPER_ADMIN, Authorization::ADMIN]))
             ->whereNotExists(function ($q) use ($salon) {
                 $q->select(DB::raw(1))
                     ->from('salon_user')
@@ -79,5 +79,41 @@ class EloquentSalonRepository extends EloquentRepository implements SalonReposit
     public function syncMembers(Salon $salon, array $userIds): void
     {
         $salon->members()->sync($userIds);
+    }
+
+    public function paginateMembers(int $salonId, array $filters, int $perPage): LengthAwarePaginator
+    {
+        return User::query()
+            ->with('roles')
+            ->whereIn('users.id', DB::table('salon_user')->where('salon_id', $salonId)->select('user_id'))
+            ->when($filters['search'] !== '', function (Builder $query) use ($filters) {
+                $term = '%'.str_replace(['%', '_'], ['\%', '\_'], $filters['search']).'%';
+
+                $query->where(fn (Builder $q) => $q
+                    ->where('name', 'like', $term)
+                    ->orWhere('email', 'like', $term));
+            })
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    public function countMembersWithRole(int $salonId, string $role): int
+    {
+        return User::query()
+            ->whereIn('users.id', DB::table('salon_user')->where('salon_id', $salonId)->select('user_id'))
+            ->whereHas('roles', fn (Builder $q) => $q->where('name', $role))
+            ->count();
+    }
+
+    public function addMember(int $salonId, int $userId): void
+    {
+        DB::table('salon_user')->insert([
+            'salon_id' => $salonId,
+            'user_id' => $userId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 }
