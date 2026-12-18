@@ -1,6 +1,6 @@
 # Salon App
 
-Phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon, nail. Mục tiêu, phạm vi MVP và lộ trình ở [`docs/product.md`](docs/product.md).
+Phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon, nail. Mục tiêu và phạm vi MVP ở [`docs/product.md`](docs/product.md), kế hoạch theo phase ở [`docs/roadmap.md`](docs/roadmap.md).
 
 Repo được tách từ [laravel-admin-base](https://github.com/hoangvh-voyager/laravel-admin-base): đăng nhập, phân quyền theo role và permission, quản lý users, giao diện sáng/tối, kiến trúc module. Phần dưới mô tả cả phần khung đó.
 
@@ -226,7 +226,9 @@ Cách tổ chức theo tài liệu Claude Code của Anthropic ([thư mục `.cl
 
 - `AGENTS.md`: kiến trúc, luật nhiều tiệm, quy ước, lệnh kiểm tra, cho mọi agent (Claude Code, Codex, Cursor...).
 - `CLAUDE.md`: import `AGENTS.md` và thêm phần riêng của Claude Code.
-- `docs/product.md`: sản phẩm, vai trò, trạng thái module, lộ trình.
+- `docs/product.md`: sản phẩm, vai trò, trạng thái module.
+- `docs/roadmap.md`: kế hoạch theo phase, output và tiêu chí xong.
+- `docs/qa.md`: câu hỏi cần chốt và kịch bản kiểm thử tay.
 - `.claude/rules/`: luật chỉ nạp khi làm với file khớp (`tenancy.md`, `tests.md`, `frontend.md`).
 - `.claude/skills/`: `new-module`, `pr-context`, `pre-push-check`, `sync-base` (kéo cập nhật từ admin base, chỉ chạy bằng `/sync-base`).
 - `.claude/agents/reviewer.md`: subagent review diff, ưu tiên rò dữ liệu giữa các tiệm.

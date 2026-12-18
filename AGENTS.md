@@ -4,7 +4,7 @@ Hướng dẫn cho AI agent (Claude Code, Codex, Cursor...) làm việc trong re
 
 ## Dự án
 
-Salon App: phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon, nail ở Việt Nam (tiệm 1 đến 3 chi nhánh, 3 đến 20 nhân viên). Mục tiêu sản phẩm, phạm vi MVP và lộ trình ở `docs/product.md`; đọc file đó trước khi thêm module nghiệp vụ mới.
+Salon App: phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon, nail ở Việt Nam (tiệm 1 đến 3 chi nhánh, 3 đến 20 nhân viên). Mục tiêu sản phẩm và trạng thái module ở `docs/product.md`, kế hoạch theo phase ở `docs/roadmap.md`, câu hỏi còn mở ở `docs/qa.md`; đọc cả ba trước khi thêm module nghiệp vụ mới. Câu hỏi nào của phase đang làm chưa có trả lời thì làm theo gợi ý mặc định trong `qa.md` và ghi rõ trong PR.
 
 Stack: Laravel 13 (PHP 8.3+), React 19 + Inertia 3 + TypeScript, Tailwind 4, shadcn/ui, Fortify, spatie/laravel-permission, Wayfinder. Mỗi tính năng là một module bật/tắt được trong `modules/`. Repo được tách từ `hoangvh-voyager/laravel-admin-base`; phần lõi (`app/`, module Users, Roles) nên giữ gần bản gốc để kéo cập nhật về được (skill `sync-base`).
 
@@ -37,7 +37,9 @@ modules/statuses.json       Module nào đang bật, do module:enable/disable gh
 resources/js/pages/         Trang React của phần lõi (auth, settings, dashboard)
 resources/js/lib/resolve-page.ts  Tìm trang trong lõi và trong module
 context/                    Ghi chép cho từng PR (xem "Context cho mỗi PR")
-docs/product.md             Mục tiêu sản phẩm, phạm vi MVP, lộ trình, trạng thái từng module
+docs/product.md             Mục tiêu sản phẩm, vai trò, trạng thái từng module
+docs/roadmap.md             Kế hoạch theo phase: output, tiêu chí xong, ước lượng
+docs/qa.md                  Câu hỏi cần chủ dự án chốt, kịch bản kiểm thử tay theo phase
 ```
 
 Một module:
