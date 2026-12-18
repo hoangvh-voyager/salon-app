@@ -1,10 +1,12 @@
 # AGENTS.md
 
-Hướng dẫn cho AI agent (Claude Code, Codex, Cursor...) làm việc trong repo này. Người đọc README để cài đặt; agent đọc file này để biết làm việc thế nào.
+Hướng dẫn cho AI agent (Claude Code, Codex, Cursor...) làm việc trong repo này. Người đọc README để cài đặt; agent đọc file này để biết làm việc thế nào. Giữ file ngắn (dưới 200 dòng): quy trình nhiều bước để trong skill, luật chỉ cho một phần code để trong `.claude/rules/`.
 
 ## Dự án
 
-Admin base dùng lại cho nhiều dự án: Laravel 13 (PHP 8.3+), React 19 + Inertia 3 + TypeScript, Tailwind 4, shadcn/ui, Fortify, spatie/laravel-permission, Wayfinder. Mỗi tính năng là một module bật/tắt được trong `modules/`.
+Salon App: phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon, nail ở Việt Nam (tiệm 1 đến 3 chi nhánh, 3 đến 20 nhân viên). Mục tiêu sản phẩm, phạm vi MVP và lộ trình ở `docs/product.md`; đọc file đó trước khi thêm module nghiệp vụ mới.
+
+Stack: Laravel 13 (PHP 8.3+), React 19 + Inertia 3 + TypeScript, Tailwind 4, shadcn/ui, Fortify, spatie/laravel-permission, Wayfinder. Mỗi tính năng là một module bật/tắt được trong `modules/`. Repo được tách từ `hoangvh-voyager/laravel-admin-base`; phần lõi (`app/`, module Users, Roles) nên giữ gần bản gốc để kéo cập nhật về được (skill `sync-base`).
 
 ## Lệnh
 
@@ -35,6 +37,7 @@ modules/statuses.json       Module nào đang bật, do module:enable/disable gh
 resources/js/pages/         Trang React của phần lõi (auth, settings, dashboard)
 resources/js/lib/resolve-page.ts  Tìm trang trong lõi và trong module
 context/                    Ghi chép cho từng PR (xem "Context cho mỗi PR")
+docs/product.md             Mục tiêu sản phẩm, phạm vi MVP, lộ trình, trạng thái từng module
 ```
 
 Một module:
@@ -61,6 +64,19 @@ Luật của hệ thống module:
 - Permission và menu khai báo trong `module.json`, không thêm cứng vào `app-sidebar.tsx` hay `Authorization.php`. Icon menu mới thì thêm vào `moduleIcons` trong `resources/js/components/app-sidebar.tsx`.
 - Module không gọi thẳng class của module khác. Nếu cần, khai báo `requires` và dùng interface (contract) của module kia.
 - Phần lõi (`app/`, `resources/js/pages/`) không phụ thuộc vào module nào.
+
+## Nhiều tiệm (tenant)
+
+Mỗi tiệm (`Salon`) là một tenant. Đây là luật quan trọng nhất của sản phẩm: dữ liệu tiệm này không bao giờ lộ sang tiệm khác.
+
+- Bảng nghiệp vụ có cột `salon_id` (khóa ngoại tới `salons`, `cascadeOnDelete`). Tên duy nhất thì unique theo cặp (`salon_id`, `name`).
+- Module khác lấy tiệm hiện tại qua contract `Modules\Salons\Contracts\CurrentSalon` (`id()`, `branchOptions()`, `hasBranch()`), không dùng class trong module Salons. Khai báo `"requires": ["Salons"]` trong `module.json`.
+- Repository nhận `salonId` và luôn lọc theo nó; controller truyền `$salon->id()`, trả 404 khi người dùng chưa có tiệm.
+- Policy kiểm tra cả permission lẫn `$model->salon_id === $salon->id()`. FormRequest kiểm tra id liên quan (chi nhánh, dịch vụ, nhân viên) thuộc tiệm hiện tại.
+- Tài khoản của tiệm (role `admin`) thuộc đúng một tiệm qua bảng `salon_user`. Super admin không thuộc tiệm nào; họ chọn tiệm ở trang Salons (lưu trong session).
+- Test mỗi module có ít nhất một ca "tiệm khác không xem, sửa, xóa được".
+
+Từ vựng: tiệm = `Salon`, chi nhánh = `Branch`, dịch vụ = `Service`, nhân viên = `StaffMember` (hồ sơ làm việc, khác với tài khoản đăng nhập `User`).
 
 ## Quy ước code
 

@@ -1,6 +1,8 @@
-# Laravel Admin Base
+# Salon App
 
-Bộ khung admin dùng làm điểm xuất phát cho các dự án Laravel mới: đăng nhập, phân quyền theo role và permission, quản lý users, giao diện sáng/tối.
+Phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon, nail. Mục tiêu, phạm vi MVP và lộ trình ở [`docs/product.md`](docs/product.md).
+
+Repo được tách từ [laravel-admin-base](https://github.com/hoangvh-voyager/laravel-admin-base): đăng nhập, phân quyền theo role và permission, quản lý users, giao diện sáng/tối, kiến trúc module. Phần dưới mô tả cả phần khung đó.
 
 ## Stack
 
@@ -220,11 +222,16 @@ Nguyên tắc thiết kế đang dùng: giao diện gần như trung tính (xám
 
 ## Làm việc với AI agent
 
-- `AGENTS.md`: kiến trúc, quy ước, lệnh và các bước kiểm tra cho mọi agent (Claude Code, Codex, Cursor...).
+Cách tổ chức theo tài liệu Claude Code của Anthropic ([thư mục `.claude`](https://code.claude.com/docs/en/claude-directory), [bộ nhớ dự án](https://code.claude.com/docs/en/memory), [best practices](https://code.claude.com/docs/en/best-practices)): file luôn nạp thì ngắn, quy trình để trong skill, luật theo phần code để trong rules, luật bắt buộc thì cấu hình để công cụ tự chặn.
+
+- `AGENTS.md`: kiến trúc, luật nhiều tiệm, quy ước, lệnh kiểm tra, cho mọi agent (Claude Code, Codex, Cursor...).
 - `CLAUDE.md`: import `AGENTS.md` và thêm phần riêng của Claude Code.
-- `.claude/skills/`: `new-module` (tạo module), `pr-context` (ghi context PR), `pre-push-check` (kiểm tra như CI).
-- `.claude/agents/reviewer.md`: subagent review diff theo quy ước trước khi mở PR.
-- `.claude/settings.json`: lệnh được chạy không cần hỏi, chặn đọc `.env`. Thiết lập riêng mỗi máy để ở `.claude/settings.local.json`.
+- `docs/product.md`: sản phẩm, vai trò, trạng thái module, lộ trình.
+- `.claude/rules/`: luật chỉ nạp khi làm với file khớp (`tenancy.md`, `tests.md`, `frontend.md`).
+- `.claude/skills/`: `new-module`, `pr-context`, `pre-push-check`, `sync-base` (kéo cập nhật từ admin base, chỉ chạy bằng `/sync-base`).
+- `.claude/agents/reviewer.md`: subagent review diff, ưu tiên rò dữ liệu giữa các tiệm.
+- `.claude/settings.json`: lệnh được chạy không cần hỏi; chặn đọc `.env` và sửa file sinh ra; hỏi trước khi `git push`. Thiết lập riêng mỗi máy để ở `.claude/settings.local.json`.
+- `.worktreeinclude`: chép `.env` vào worktree mới.
 - `context/prs/`: mỗi PR một file ghi mục tiêu, quyết định và lý do, phương án đã loại. Mẫu ở `context/_template.md`.
 
 ## Lệnh hay dùng
