@@ -1,0 +1,23 @@
+{
+    "name": "Audit",
+    "description": "Activity log: who added, changed or deleted what in a salon, and when.",
+    "priority": 90,
+    "enabled": true,
+    "providers": ["Modules\\Audit\\Providers\\AuditServiceProvider"],
+    "requires": ["Salons"],
+    "permissions": {
+        "audit": ["audit.view"]
+    },
+    "role_permissions": {
+        "salon-owner": ["audit.view"]
+    },
+    "navigation": [
+        {
+            "title": "Activity log",
+            "route": "admin.audit.index",
+            "icon": "history",
+            "permission": "audit.view",
+            "group": "Salon"
+        }
+    ]
+}

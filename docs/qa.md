@@ -11,23 +11,23 @@ File này có hai phần:
 
 **Q1. Nhắm loại tiệm nào trước: spa, salon tóc hay nail?** (cần trước phase 1, cho dữ liệu mẫu; ảnh hưởng phase 3 đến 5)
 Gợi ý: salon tóc và nail trước, vì lịch ngắn, nhiều khách vãng lai, hoa hồng theo dịch vụ rõ ràng. Spa có liệu trình nhiều buổi, để sau MVP.
-Trả lời:
+Trả lời: Theo gợi ý: salon tóc và nail trước, spa sau MVP. (Bee, 18/12/2026)
 
 **Q2. Đã có tiệm nào sẵn sàng dùng thử chưa? Mấy chi nhánh, mấy nhân viên, đang dùng gì?** (cần trước phase 2, để hỏi cách tiệm làm thật; dùng ở phase 7)
 Gợi ý: tìm 2 đến 3 tiệm quen, 1 chi nhánh, 5 đến 10 nhân viên. Phỏng vấn ngắn về cách xếp ca, tính hoa hồng trước khi làm phase 2 và 5.
-Trả lời:
+Trả lời: Theo gợi ý: tìm 2 đến 3 tiệm quen, 1 chi nhánh, 5 đến 10 nhân viên; chưa có tên tiệm. (Bee, 18/12/2026)
 
 **Q3. Giao diện chỉ tiếng Việt hay có cả tiếng Anh?** (phase 1)
 Gợi ý: tiếng Việt là mặc định, vẫn giữ file tiếng Anh để sau này mở rộng; mỗi người chọn ngôn ngữ trong Settings.
-Trả lời:
+Trả lời: Theo gợi ý: tiếng Việt mặc định, giữ tiếng Anh, mỗi người chọn trong Settings. (Bee, 18/12/2026)
 
 **Q4. Chạy staging và production ở đâu, ngân sách mỗi tháng bao nhiêu, đã có tên miền chưa?** (phase 1)
 Gợi ý: một VPS ở Việt Nam hoặc Singapore (khoảng 5 đến 10 USD mỗi tháng) dùng Laravel Forge hoặc tự cài, MySQL, sao lưu sang lưu trữ ngoài; một tên miền phụ cho staging.
-Trả lời:
+Trả lời: Theo gợi ý: VPS ở Việt Nam hoặc Singapore, 5 đến 10 USD mỗi tháng, tên miền phụ cho staging. Bee tự thuê VPS và tên miền. (Bee, 18/12/2026)
 
 **Q5. Audit log: dùng gói `spatie/laravel-activitylog` hay tự viết?** (phase 1)
 Gợi ý: tự viết một bảng `audit_logs` và một trait cho model, vì cần gắn `salon_id` và lọc theo tiệm; ít phụ thuộc hơn. Nếu Bee muốn dùng gói thì mình cần Bee đồng ý trước khi cài.
-Trả lời:
+Trả lời: Theo gợi ý: tự viết, không cài gói. (Bee, 18/12/2026)
 
 ### Ca làm và khách hàng (phase 2)
 
