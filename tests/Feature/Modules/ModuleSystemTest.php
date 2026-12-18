@@ -59,7 +59,7 @@ class ModuleSystemTest extends TestCase
             ->assertInertia(fn ($page) => $page->where('navigation', fn ($groups) => collect($groups)
                 ->flatMap(fn ($group) => $group['items'])
                 ->pluck('title')
-                ->all() === ['Roles & permissions', 'Salons', 'Branches', 'Services', 'Staff']));
+                ->all() === ['Roles & permissions', 'Salons', 'Branches', 'Team', 'Services', 'Staff']));
     }
 
     public function test_the_menu_only_shows_what_the_user_may_open()
