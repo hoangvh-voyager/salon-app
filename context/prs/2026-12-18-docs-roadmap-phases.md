@@ -1,7 +1,7 @@
 # Kế hoạch theo phase và file hỏi đáp
 
 - **Nhánh**: `docs/roadmap-phases`
-- **PR**: (điền sau khi mở)
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/3
 - **Trạng thái**: chờ Bee review
 
 ## Mục tiêu

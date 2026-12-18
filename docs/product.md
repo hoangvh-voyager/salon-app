@@ -29,20 +29,20 @@ Tài khoản có role tiệm thuộc đúng một tiệm qua `salon_user`. Chủ
 
 ## Trạng thái module
 
-| Module                               | Làm gì                                                  | Phase   |
-| ------------------------------------ | ------------------------------------------------------- | ------- |
-| `Salons`                             | Tiệm (tenant), chi nhánh, đội ngũ và role theo tiệm     | Có      |
-| `Catalog`                            | Dịch vụ: nhóm, thời lượng, giá (VND)                    | Có      |
-| `Staff`                              | Hồ sơ nhân viên, chức vụ, chi nhánh, dịch vụ làm được   | Có      |
-| Audit log                            | Nhật ký ai làm gì, lúc nào trong tiệm                   | Phase 1 |
-| Ca làm                               | Xếp ca theo tuần, ngày nghỉ; ca quyết định giờ trống    | Phase 2 |
-| Lịch hẹn                             | Lịch theo nhân viên, chống trùng giờ, trạng thái hẹn    | Phase 3 |
-| Khách hàng                           | Hồ sơ, lịch sử dịch vụ, ghi chú                         | Phase 2 |
-| Thanh toán tại quầy                  | Chốt dịch vụ, phiếu thu, VietQR, in hóa đơn khổ nhỏ     | Phase 4 |
-| Hoa hồng và lương                    | Hoa hồng % hoặc cố định, lương cứng, thưởng, bảng lương | Phase 5 |
-| Chấm công                            | Vào ca, ra ca bằng QR tại tiệm                          | Phase 5 |
-| Trang đặt lịch công khai             | Link cho khách tự đặt, gắn lên Facebook, Zalo           | Phase 6 |
-| Nhắc lịch, liệu trình, kho, thuê bao | Email/Zalo, gói nhiều buổi, mỹ phẩm, gói tháng cho tiệm | Phase 8 |
+| Module                               | Làm gì                                                  | Phase    |
+| ------------------------------------ | ------------------------------------------------------- | -------- |
+| `Salons`                             | Tiệm (tenant), chi nhánh, đội ngũ và role theo tiệm     | 0 (xong) |
+| `Catalog`                            | Dịch vụ: nhóm, thời lượng, giá (VND)                    | 0 (xong) |
+| `Staff`                              | Hồ sơ nhân viên, chức vụ, chi nhánh, dịch vụ làm được   | 0 (xong) |
+| Audit log                            | Nhật ký ai làm gì, lúc nào trong tiệm                   | Phase 1  |
+| Ca làm                               | Xếp ca theo tuần, ngày nghỉ; ca quyết định giờ trống    | Phase 2  |
+| Lịch hẹn                             | Lịch theo nhân viên, chống trùng giờ, trạng thái hẹn    | Phase 3  |
+| Khách hàng                           | Hồ sơ, lịch sử dịch vụ, ghi chú                         | Phase 2  |
+| Thanh toán tại quầy                  | Chốt dịch vụ, phiếu thu, VietQR, in hóa đơn khổ nhỏ     | Phase 4  |
+| Hoa hồng và lương                    | Hoa hồng % hoặc cố định, lương cứng, thưởng, bảng lương | Phase 5  |
+| Chấm công                            | Vào ca, ra ca bằng QR tại tiệm                          | Phase 5  |
+| Trang đặt lịch công khai             | Link cho khách tự đặt, gắn lên Facebook, Zalo           | Phase 6  |
+| Nhắc lịch, liệu trình, kho, thuê bao | Email/Zalo, gói nhiều buổi, mỹ phẩm, gói tháng cho tiệm | Phase 8  |
 
 Thứ tự và ước lượng thời gian của từng phase ở `roadmap.md` (một người làm 15 đến 20 giờ mỗi tuần).
 
