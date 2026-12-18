@@ -2,7 +2,7 @@
 
 - **Nhánh**: `feature/salon-roles`
 - **PR**: chưa mở
-- **Trạng thái**: đang làm
+- **Trạng thái**: chờ Bee quyết định mở PR hay merge
 
 ## Mục tiêu
 
@@ -41,7 +41,7 @@ Sau khi merge, chạy lại `php artisan db:seed --class=RolesAndPermissionsSeed
 ## Kiểm tra
 
 - Prettier (cấu hình như oxfmt) cho TSX, JSON, Markdown.
-- CI chạy tay trên nhánh: xem PR.
+- CI chạy tay trên nhánh: lần đầu đỏ 2 test cũ đếm 3 role và menu thiếu mục Team (đúng như thay đổi), đã sửa kỳ vọng; lần hai (run 50260040597) cả 4 job xanh, 130 test.
 
 ## Còn dở / việc tiếp theo
 
