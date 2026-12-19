@@ -1,7 +1,7 @@
 # Chạy dự án bằng Docker (Laravel Sail)
 
 - **Nhánh**: `chore/docker-sail`
-- **PR**: <link khi đã mở>
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/5
 - **Trạng thái**: chờ review
 
 ## Mục tiêu
