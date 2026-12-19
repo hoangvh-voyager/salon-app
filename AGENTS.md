@@ -22,7 +22,7 @@ Stack: Laravel 13 (PHP 8.3+), React 19 + Inertia 3 + TypeScript, Tailwind 4, sha
 | Build frontend                | `npm run build`                              |
 | Sinh lại route/action cho TS  | `php artisan wayfinder:generate --with-form` |
 | Xem module                    | `php artisan module:list`                    |
-| Nạp dữ liệu mẫu (1 tiệm demo) | `php artisan db:seed --class=DemoSeeder`     |
+| Nạp dữ liệu mẫu (3 tiệm demo) | `php artisan db:seed --class=DemoSeeder`     |
 | Tạo module                    | `php artisan module:make Blog`               |
 
 Wayfinder đọc schema database để sinh kiểu, nên chạy `php artisan migrate` trước khi build hoặc `types:check`.
@@ -39,6 +39,7 @@ resources/js/pages/         Trang React của phần lõi (auth, settings, dashb
 resources/js/lib/resolve-page.ts  Tìm trang trong lõi và trong module
 context/                    Ghi chép cho từng PR (xem "Context cho mỗi PR")
 docs/product.md             Mục tiêu sản phẩm, vai trò, trạng thái từng module
+docs/permissions.md         Ma trận phân quyền: role nào được làm gì
 docs/roadmap.md             Kế hoạch theo phase: output, tiêu chí xong, ước lượng
 docs/qa.md                  Câu hỏi cần chủ dự án chốt, kịch bản kiểm thử tay theo phase
 ```
@@ -104,7 +105,11 @@ Giao diện tiếng Việt là mặc định, tiếng Anh vẫn giữ. Chi tiế
 
 ## Dữ liệu mẫu
 
-`php artisan db:seed --class=DemoSeeder` gọi `Modules\{Name}\Seeders\DemoSeeder` của từng module đang bật, theo `priority`. Module mới muốn có dữ liệu mẫu thì thêm class đó, tìm tiệm demo bằng `Database\Seeders\DemoSeeder::SALON_NAME`, và giữ cho việc chạy lại không tạo trùng.
+`php artisan db:seed --class=DemoSeeder` tạo 3 tiệm demo (`DemoSeeder::SALONS`) rồi gọi `Modules\{Name}\Seeders\DemoSeeder` của từng module đang bật, theo `priority`. Ở môi trường `local`, `php artisan migrate --seed` gọi luôn DemoSeeder.
+
+- Module mới muốn có dữ liệu mẫu thì thêm class đó: duyệt `DemoSeeder::SALONS`, lấy id bằng `DemoSeeder::salonId($key)`, để dữ liệu của mình theo cùng khóa (`may`, `mai`, `lotus`). Chạy lại không được tạo trùng (`firstOrCreate`).
+- Seeder không dùng Faker: `docs/deploy.md` chạy DemoSeeder trên staging, nơi không cài gói dev.
+- Model nghiệp vụ mới có factory trong `modules/{Name}/Factories/`, gắn bằng `#[UseFactory]` và `HasFactory`. Factory của module khác Salons nhận tiệm qua `forSalon($salonId)`, không gọi `Salon::factory()`.
 
 ## File không được sửa tay
 

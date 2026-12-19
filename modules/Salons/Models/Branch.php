@@ -4,9 +4,12 @@ namespace Modules\Salons\Models;
 
 use App\Contracts\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Modules\Salons\Factories\BranchFactory;
 
 /**
  * @property int $id
@@ -19,8 +22,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['salon_id', 'name', 'phone', 'address', 'is_active'])]
+#[UseFactory(BranchFactory::class)]
 class Branch extends Model implements Auditable
 {
+    /** @use HasFactory<BranchFactory> */
+    use HasFactory;
+
     /**
      * @return BelongsTo<Salon, $this>
      */

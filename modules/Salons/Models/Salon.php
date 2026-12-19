@@ -5,10 +5,13 @@ namespace Modules\Salons\Models;
 use App\Contracts\Auditable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Modules\Salons\Factories\SalonFactory;
 
 /**
  * One salon, spa or nail shop. Everything a shop owns (branches, services,
@@ -23,8 +26,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'phone', 'address', 'is_active'])]
+#[UseFactory(SalonFactory::class)]
 class Salon extends Model implements Auditable
 {
+    /** @use HasFactory<SalonFactory> */
+    use HasFactory;
+
     /**
      * @return HasMany<Branch, $this>
      */

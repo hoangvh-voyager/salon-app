@@ -4,8 +4,11 @@ namespace Modules\Catalog\Models;
 
 use App\Contracts\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Modules\Catalog\Factories\ServiceFactory;
 
 /**
  * Something a salon sells: a haircut, a facial, a gel manicure.
@@ -22,8 +25,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['salon_id', 'name', 'category', 'duration_minutes', 'price', 'description', 'is_active'])]
+#[UseFactory(ServiceFactory::class)]
 class Service extends Model implements Auditable
 {
+    /** @use HasFactory<ServiceFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

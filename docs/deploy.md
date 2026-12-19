@@ -134,14 +134,19 @@ Chỉ trên staging, muốn có dữ liệu để xem thử:
 php artisan db:seed --class=DemoSeeder --force
 ```
 
-Lệnh này tạo tiệm "Salon Mây (demo)" (tóc và nail), 2 chi nhánh, 21 dịch vụ, 8 nhân viên và 4 tài khoản, mật khẩu chung `demo12345`:
+Lệnh này tạo 3 tiệm: "Salon Mây (demo)" (tóc và nail, TP.HCM), "Mai Nails (demo)" (Hà Nội), "Lotus Spa (demo)" (Đà Nẵng), mỗi tiệm có chi nhánh, dịch vụ, nhân viên, nhật ký mẫu và tài khoản theo vai trò, mật khẩu chung `demo12345`:
 
-| Tài khoản                 | Vai trò       |
-| ------------------------- | ------------- |
-| `chu@demo.salon.test`     | Chủ salon     |
-| `quanly@demo.salon.test`  | Quản lý       |
-| `letan@demo.salon.test`   | Lễ tân        |
-| `kythuat@demo.salon.test` | Kỹ thuật viên |
+| Tài khoản                   | Vai trò                           |
+| --------------------------- | --------------------------------- |
+| `chu@demo.salon.test`       | Chủ Salon Mây                     |
+| `quanly@demo.salon.test`    | Quản lý Salon Mây                 |
+| `letan@demo.salon.test`     | Lễ tân Salon Mây                  |
+| `kythuat@demo.salon.test`   | Kỹ thuật viên Salon Mây           |
+| `chu.mai@demo.salon.test`   | Chủ Mai Nails                     |
+| `chu.lotus@demo.salon.test` | Chủ Lotus Spa                     |
+| `admin@demo.salon.test`     | Admin nền tảng (không thuộc tiệm) |
+
+Các vai trò khác của Mai Nails và Lotus Spa theo cùng mẫu, ví dụ `letan.mai@`, `quanly.lotus@demo.salon.test`.
 
 Chạy lại không tạo trùng. Không chạy DemoSeeder trên production có khách thật, vì mật khẩu mẫu ai cũng biết.
 

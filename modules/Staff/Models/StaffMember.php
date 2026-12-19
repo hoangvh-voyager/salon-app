@@ -4,8 +4,11 @@ namespace Modules\Staff\Models;
 
 use App\Contracts\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Modules\Staff\Factories\StaffMemberFactory;
 
 /**
  * Someone who works in a salon. Not every staff member signs in, so this is
@@ -24,8 +27,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['salon_id', 'branch_id', 'name', 'phone', 'email', 'position', 'hired_on', 'is_active'])]
+#[UseFactory(StaffMemberFactory::class)]
 class StaffMember extends Model implements Auditable
 {
+    /** @use HasFactory<StaffMemberFactory> */
+    use HasFactory;
+
     public const MANAGER = 'manager';
 
     public const RECEPTIONIST = 'receptionist';

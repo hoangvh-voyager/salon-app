@@ -3,8 +3,11 @@
 namespace Modules\Audit\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Modules\Audit\Factories\AuditLogFactory;
 
 /**
  * One change in the activity log. Names are copied in when the entry is
@@ -25,8 +28,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  */
 #[Fillable(['salon_id', 'user_id', 'user_name', 'event', 'subject_type', 'subject_id', 'subject_name', 'old_values', 'new_values', 'ip_address'])]
+#[UseFactory(AuditLogFactory::class)]
 class AuditLog extends Model
 {
+    /** @use HasFactory<AuditLogFactory> */
+    use HasFactory;
+
     public const UPDATED_AT = null;
 
     public const EVENTS = ['created', 'updated', 'deleted'];
