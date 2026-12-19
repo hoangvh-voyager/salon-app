@@ -14,6 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n';
 import services from '@/routes/admin/services';
 import type { Paginated } from '@/types';
 
@@ -54,6 +55,7 @@ export default function ServicesIndex({
     categories,
     can,
 }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search);
     const [deleting, setDeleting] = useState<ServiceRow | null>(null);
     const firstRender = useRef(true);
@@ -93,22 +95,27 @@ export default function ServicesIndex({
 
     return (
         <>
-            <Head title="Services" />
+            <Head title={t('Services')} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
                 <PageHeader
-                    title="Services"
+                    title={t('Services')}
                     description={
                         salon
-                            ? `What ${salon.name} sells, with the price and how long each one takes.`
-                            : 'What a salon sells, with the price and how long each one takes.'
+                            ? t(
+                                  'What :salon sells, with the price and how long each one takes.',
+                                  { salon: salon.name },
+                              )
+                            : t(
+                                  'What a salon sells, with the price and how long each one takes.',
+                              )
                     }
                     actions={
                         can.create && (
                             <Button asChild>
                                 <Link href={services.create()}>
                                     <Plus />
-                                    Add service
+                                    {t('Add service')}
                                 </Link>
                             </Button>
                         )
@@ -125,7 +132,7 @@ export default function ServicesIndex({
                                     htmlFor="service-search"
                                     className="sr-only"
                                 >
-                                    Search services
+                                    {t('Search services')}
                                 </label>
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
@@ -133,7 +140,9 @@ export default function ServicesIndex({
                                     type="search"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search by name or category"
+                                    placeholder={t(
+                                        'Search by name or category',
+                                    )}
                                     className="pl-9"
                                 />
                             </div>
@@ -141,7 +150,7 @@ export default function ServicesIndex({
                                 htmlFor="category-filter"
                                 className="sr-only"
                             >
-                                Filter by category
+                                {t('Filter by category')}
                             </label>
                             <select
                                 id="category-filter"
@@ -151,7 +160,7 @@ export default function ServicesIndex({
                                 }
                                 className={selectClass}
                             >
-                                <option value="">All categories</option>
+                                <option value="">{t('All categories')}</option>
                                 {categories.map((category) => (
                                     <option key={category} value={category}>
                                         {category}
@@ -159,7 +168,7 @@ export default function ServicesIndex({
                                 ))}
                             </select>
                             <label htmlFor="status-filter" className="sr-only">
-                                Filter by status
+                                {t('Filter by status')}
                             </label>
                             <select
                                 id="status-filter"
@@ -169,9 +178,9 @@ export default function ServicesIndex({
                                 }
                                 className={selectClass}
                             >
-                                <option value="">Any status</option>
-                                <option value="active">On sale</option>
-                                <option value="inactive">Hidden</option>
+                                <option value="">{t('Any status')}</option>
+                                <option value="active">{t('On sale')}</option>
+                                <option value="inactive">{t('Hidden')}</option>
                             </select>
                         </div>
 
@@ -180,20 +189,20 @@ export default function ServicesIndex({
                                 <thead className="bg-muted/50 text-[13px] text-muted-foreground">
                                     <tr>
                                         <th className="px-4 py-3 font-medium">
-                                            Service
+                                            {t('Service')}
                                         </th>
                                         <th className="px-4 py-3 font-medium">
-                                            Time
+                                            {t('Time')}
                                         </th>
                                         <th className="px-4 py-3 text-right font-medium">
-                                            Price
+                                            {t('Price')}
                                         </th>
                                         <th className="hidden px-4 py-3 font-medium md:table-cell">
-                                            Status
+                                            {t('Status')}
                                         </th>
                                         <th className="w-12 px-4 py-3">
                                             <span className="sr-only">
-                                                Actions
+                                                {t('Actions')}
                                             </span>
                                         </th>
                                     </tr>
@@ -210,11 +219,13 @@ export default function ServicesIndex({
                                                 </span>
                                                 <span className="block truncate text-[13px] text-muted-foreground">
                                                     {service.category ??
-                                                        'No category'}
+                                                        t('No category')}
                                                 </span>
                                             </td>
                                             <td className="tabular px-4 py-3 whitespace-nowrap">
-                                                {service.duration_minutes} min
+                                                {t(':count min', {
+                                                    count: service.duration_minutes,
+                                                })}
                                             </td>
                                             <td className="tabular px-4 py-3 text-right whitespace-nowrap">
                                                 {price.format(service.price)}
@@ -228,8 +239,8 @@ export default function ServicesIndex({
                                                     }
                                                 >
                                                     {service.is_active
-                                                        ? 'On sale'
-                                                        : 'Hidden'}
+                                                        ? t('On sale')
+                                                        : t('Hidden')}
                                                 </Badge>
                                             </td>
                                             <td className="px-4 py-3 text-right">
@@ -242,7 +253,12 @@ export default function ServicesIndex({
                                                             <Button
                                                                 variant="ghost"
                                                                 size="icon"
-                                                                aria-label={`Actions for ${service.name}`}
+                                                                aria-label={t(
+                                                                    'Actions for :name',
+                                                                    {
+                                                                        name: service.name,
+                                                                    },
+                                                                )}
                                                             >
                                                                 <MoreHorizontal />
                                                             </Button>
@@ -262,7 +278,9 @@ export default function ServicesIndex({
                                                                         )}
                                                                     >
                                                                         <Pencil />
-                                                                        Edit
+                                                                        {t(
+                                                                            'Edit',
+                                                                        )}
                                                                     </Link>
                                                                 </DropdownMenuItem>
                                                             )}
@@ -279,7 +297,9 @@ export default function ServicesIndex({
                                                                         }
                                                                     >
                                                                         <Trash2 />
-                                                                        Delete
+                                                                        {t(
+                                                                            'Delete',
+                                                                        )}
                                                                     </DropdownMenuItem>
                                                                 </>
                                                             )}
@@ -296,19 +316,25 @@ export default function ServicesIndex({
                                 <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
                                     <p className="font-medium">
                                         {filtered
-                                            ? 'No services match these filters'
-                                            : 'No services yet'}
+                                            ? t(
+                                                  'No services match these filters',
+                                              )
+                                            : t('No services yet')}
                                     </p>
                                     <p className="max-w-sm text-sm text-muted-foreground">
                                         {filtered
-                                            ? 'Try another name, or clear the filters.'
-                                            : 'Add what the salon sells so customers can book it.'}
+                                            ? t(
+                                                  'Try another name, or clear the filters.',
+                                              )
+                                            : t(
+                                                  'Add what the salon sells so customers can book it.',
+                                              )}
                                     </p>
                                 </div>
                             )}
                         </div>
 
-                        <Pagination page={page} noun="services" />
+                        <Pagination page={page} noun={t('services')} />
                     </div>
                 )}
             </div>
@@ -316,27 +342,33 @@ export default function ServicesIndex({
             <ConfirmDelete
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title={`Delete ${deleting?.name ?? 'this service'}?`}
+                title={t('Delete :name?', {
+                    name: deleting?.name ?? t('this service'),
+                })}
                 description={
                     <>
-                        It is also taken off the staff who could do it. To stop
-                        selling it for a while, hide it instead.
+                        {t(
+                            'It is also taken off the staff who could do it. To stop selling it for a while, hide it instead.',
+                        )}
                     </>
                 }
                 action={deleting ? services.destroy(deleting.id) : null}
-                confirmLabel="Delete service"
+                confirmLabel={t('Delete service')}
             />
         </>
     );
 }
 
 function NoSalon() {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-16 text-center shadow-xs">
-            <p className="font-medium">You don't work in a salon yet</p>
+            <p className="font-medium">{t("You don't work in a salon yet")}</p>
             <p className="max-w-sm text-sm text-muted-foreground">
-                Ask the platform team to add your account to a salon. Super
-                admins pick a salon to work in from the Salons page.
+                {t(
+                    'Ask the platform team to add your account to a salon. Super admins pick a salon to work in from the Salons page.',
+                )}
             </p>
         </div>
     );

@@ -2,6 +2,7 @@
 
 namespace Modules\Salons\Models;
 
+use App\Contracts\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['salon_id', 'name', 'phone', 'address', 'is_active'])]
-class Branch extends Model
+class Branch extends Model implements Auditable
 {
     /**
      * @return BelongsTo<Salon, $this>
@@ -36,5 +37,15 @@ class Branch extends Model
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    public function auditName(): string
+    {
+        return $this->name;
+    }
+
+    public function auditSalonId(): ?int
+    {
+        return $this->salon_id;
     }
 }

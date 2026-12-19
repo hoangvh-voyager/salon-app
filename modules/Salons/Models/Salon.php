@@ -2,6 +2,7 @@
 
 namespace Modules\Salons\Models;
 
+use App\Contracts\Auditable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -22,7 +23,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'phone', 'address', 'is_active'])]
-class Salon extends Model
+class Salon extends Model implements Auditable
 {
     /**
      * @return HasMany<Branch, $this>
@@ -50,5 +51,15 @@ class Salon extends Model
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    public function auditName(): string
+    {
+        return $this->name;
+    }
+
+    public function auditSalonId(): ?int
+    {
+        return $this->id;
     }
 }

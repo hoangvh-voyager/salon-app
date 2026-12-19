@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { useTranslation } from '@/lib/i18n';
 import type { RouteDefinition } from '@/wayfinder';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ export default function ConfirmDelete({
     confirmLabel: string;
 }) {
     const [processing, setProcessing] = useState(false);
+    const { t } = useTranslation();
 
     const confirm = () => {
         if (!action) {
@@ -53,7 +55,7 @@ export default function ConfirmDelete({
                 </DialogDescription>
                 <DialogFooter className="gap-2">
                     <DialogClose asChild>
-                        <Button variant="outline">Keep it</Button>
+                        <Button variant="outline">{t('Keep it')}</Button>
                     </DialogClose>
                     <Button
                         variant="destructive"

@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import {
     Box,
+    History,
     LayoutGrid,
     MapPin,
     Scissors,
@@ -40,6 +41,7 @@ const overviewItems: NavItem[] = [
  */
 const moduleIcons: Record<string, LucideIcon> = {
     box: Box,
+    history: History,
     'map-pin': MapPin,
     scissors: Scissors,
     'shield-check': ShieldCheck,

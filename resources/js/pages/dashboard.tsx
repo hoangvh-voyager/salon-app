@@ -4,6 +4,7 @@ import PageHeader from '@/components/admin/page-header';
 import RoleBadge from '@/components/admin/role-badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useInitials } from '@/hooks/use-initials';
+import { useTranslation } from '@/lib/i18n';
 import { dashboard } from '@/routes';
 import users from '@/routes/admin/users';
 
@@ -23,9 +24,7 @@ type Props = {
     }[];
 };
 
-const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
-
-function ago(iso: string | null): string {
+function ago(iso: string | null, locale: string, today: string): string {
     if (!iso) {
         return '';
     }
@@ -34,51 +33,72 @@ function ago(iso: string | null): string {
         (new Date(iso).getTime() - Date.now()) / 86_400_000,
     );
 
-    return Math.abs(days) < 1 ? 'today' : relative.format(days, 'day');
+    return Math.abs(days) < 1
+        ? today
+        : new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
+              days,
+              'day',
+          );
 }
 
 export default function Dashboard({ stats, recentUsers }: Props) {
     const { auth } = usePage().props;
     const getInitials = useInitials();
-    const firstName = auth.user.name.split(' ')[0];
+    const { t, intlLocale } = useTranslation();
 
     return (
         <>
-            <Head title="Dashboard" />
+            <Head title={t('Dashboard')} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-4 md:p-8">
                 <PageHeader
-                    title={`Hello, ${firstName}`}
+                    title={t('Hello, :name', { name: auth.user.name })}
                     description={
                         stats
-                            ? 'Here is who has access to the admin right now.'
-                            : 'You are signed in. Ask an admin if you need access to more pages.'
+                            ? t(
+                                  'Here is who has access to the admin right now.',
+                              )
+                            : t(
+                                  'You are signed in. Ask an admin if you need access to more pages.',
+                              )
                     }
                 />
 
                 {stats && (
                     <>
                         <dl className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
-                            <Stat label="Users" value={stats.users} />
                             <Stat
-                                label="Joined in the last 7 days"
+                                label={t('Users')}
+                                value={stats.users}
+                                locale={intlLocale}
+                            />
+                            <Stat
+                                label={t('Joined in the last 7 days')}
                                 value={stats.newThisWeek}
+                                locale={intlLocale}
                             />
                             <Stat
-                                label="Email not verified"
+                                label={t('Email not verified')}
                                 value={stats.unverified}
+                                locale={intlLocale}
                             />
-                            <Stat label="Roles" value={stats.roles} />
+                            <Stat
+                                label={t('Roles')}
+                                value={stats.roles}
+                                locale={intlLocale}
+                            />
                         </dl>
 
                         <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
                             <div className="flex items-center justify-between border-b px-5 py-4">
-                                <h2 className="font-medium">Newest users</h2>
+                                <h2 className="font-medium">
+                                    {t('Newest users')}
+                                </h2>
                                 <Link
                                     href={users.index()}
                                     className="group inline-flex items-center gap-1 text-sm font-medium text-brand-strong dark:text-brand"
                                 >
-                                    See all users
+                                    {t('See all users')}
                                     <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                                 </Link>
                             </div>
@@ -110,7 +130,11 @@ export default function Dashboard({ stats, recentUsers }: Props) {
                                             ))}
                                         </div>
                                         <span className="w-24 text-right text-[13px] text-muted-foreground">
-                                            {ago(user.created_at)}
+                                            {ago(
+                                                user.created_at,
+                                                intlLocale,
+                                                t('today'),
+                                            )}
                                         </span>
                                     </li>
                                 ))}
@@ -123,14 +147,22 @@ export default function Dashboard({ stats, recentUsers }: Props) {
     );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({
+    label,
+    value,
+    locale,
+}: {
+    label: string;
+    value: number;
+    locale: string;
+}) {
     return (
         <div className="bg-card px-5 py-5">
             <dt className="text-[13px] font-medium text-muted-foreground">
                 {label}
             </dt>
             <dd className="tabular mt-2 text-3xl font-semibold tracking-tight">
-                {value.toLocaleString()}
+                {value.toLocaleString(locale)}
             </dd>
         </div>
     );

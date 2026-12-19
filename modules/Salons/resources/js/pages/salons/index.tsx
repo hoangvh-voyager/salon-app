@@ -21,6 +21,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n';
 import salons from '@/routes/admin/salons';
 import type { Paginated } from '@/types';
 
@@ -46,6 +47,7 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
     const [search, setSearch] = useState(filters.search);
     const [deleting, setDeleting] = useState<SalonRow | null>(null);
     const firstRender = useRef(true);
+    const { t } = useTranslation();
 
     // Search as you type, 300ms after the last key.
     useEffect(() => {
@@ -77,18 +79,20 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
 
     return (
         <>
-            <Head title="Salons" />
+            <Head title={t('Salons')} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
                 <PageHeader
-                    title="Salons"
-                    description="Every shop on the platform. Each salon only sees its own branches, services and staff."
+                    title={t('Salons')}
+                    description={t(
+                        'Every shop on the platform. Each salon only sees its own branches, services and staff.',
+                    )}
                     actions={
                         can.create && (
                             <Button asChild>
                                 <Link href={salons.create()}>
                                     <Plus />
-                                    Add salon
+                                    {t('Add salon')}
                                 </Link>
                             </Button>
                         )
@@ -99,7 +103,7 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                     <div className="border-b p-4">
                         <div className="relative">
                             <label htmlFor="salon-search" className="sr-only">
-                                Search salons
+                                {t('Search salons')}
                             </label>
                             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
@@ -107,7 +111,7 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                                 type="search"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search by name or phone"
+                                placeholder={t('Search by name or phone')}
                                 className="pl-9"
                             />
                         </div>
@@ -118,19 +122,21 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                             <thead className="bg-muted/50 text-[13px] text-muted-foreground">
                                 <tr>
                                     <th className="px-4 py-3 font-medium">
-                                        Salon
+                                        {t('Salon')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        Branches
+                                        {t('Branches')}
                                     </th>
                                     <th className="hidden px-4 py-3 font-medium md:table-cell">
-                                        People
+                                        {t('People')}
                                     </th>
                                     <th className="px-4 py-3 font-medium">
-                                        Status
+                                        {t('Status')}
                                     </th>
                                     <th className="w-12 px-4 py-3">
-                                        <span className="sr-only">Actions</span>
+                                        <span className="sr-only">
+                                            {t('Actions')}
+                                        </span>
                                     </th>
                                 </tr>
                             </thead>
@@ -166,11 +172,13 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                                                     }
                                                 >
                                                     {salon.is_active
-                                                        ? 'Active'
-                                                        : 'Switched off'}
+                                                        ? t('Active')
+                                                        : t('Switched off')}
                                                 </Badge>
                                                 {salon.is_current && (
-                                                    <Badge>Working here</Badge>
+                                                    <Badge>
+                                                        {t('Working here')}
+                                                    </Badge>
                                                 )}
                                             </div>
                                         </td>
@@ -185,7 +193,12 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            aria-label={`Actions for ${salon.name}`}
+                                                            aria-label={t(
+                                                                'Actions for :name',
+                                                                {
+                                                                    name: salon.name,
+                                                                },
+                                                            )}
                                                         >
                                                             <MoreHorizontal />
                                                         </Button>
@@ -204,8 +217,9 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                                                                     }
                                                                 >
                                                                     <LogIn />
-                                                                    Work in this
-                                                                    salon
+                                                                    {t(
+                                                                        'Work in this salon',
+                                                                    )}
                                                                 </DropdownMenuItem>
                                                             )}
                                                         {salon.can.update && (
@@ -218,7 +232,7 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                                                                     )}
                                                                 >
                                                                     <Pencil />
-                                                                    Edit
+                                                                    {t('Edit')}
                                                                 </Link>
                                                             </DropdownMenuItem>
                                                         )}
@@ -234,7 +248,9 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                                                                     }
                                                                 >
                                                                     <Trash2 />
-                                                                    Delete
+                                                                    {t(
+                                                                        'Delete',
+                                                                    )}
                                                                 </DropdownMenuItem>
                                                             </>
                                                         )}
@@ -251,34 +267,35 @@ export default function SalonsIndex({ salons: page, filters, can }: Props) {
                             <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
                                 <p className="font-medium">
                                     {filters.search
-                                        ? 'No salons match this search'
-                                        : 'No salons yet'}
+                                        ? t('No salons match this search')
+                                        : t('No salons yet')}
                                 </p>
                                 <p className="max-w-sm text-sm text-muted-foreground">
                                     {filters.search
-                                        ? 'Try another name or phone number.'
-                                        : 'Add the first salon to start taking bookings.'}
+                                        ? t('Try another name or phone number.')
+                                        : t(
+                                              'Add the first salon to start taking bookings.',
+                                          )}
                                 </p>
                             </div>
                         )}
                     </div>
 
-                    <Pagination page={page} noun="salons" />
+                    <Pagination page={page} noun={t('salons')} />
                 </div>
             </div>
 
             <ConfirmDelete
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title={`Delete ${deleting?.name ?? 'this salon'}?`}
-                description={
-                    <>
-                        Its branches, services and staff profiles are deleted
-                        too. This can't be undone.
-                    </>
-                }
+                title={t('Delete :name?', {
+                    name: deleting?.name ?? t('this salon'),
+                })}
+                description={t(
+                    "Its branches, services and staff profiles are deleted too. This can't be undone.",
+                )}
                 action={deleting ? salons.destroy(deleting.id) : null}
-                confirmLabel="Delete salon"
+                confirmLabel={t('Delete salon')}
             />
         </>
     );

@@ -14,6 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n';
 import branches from '@/routes/admin/branches';
 import type { Paginated } from '@/types';
 
@@ -39,6 +40,7 @@ export default function BranchesIndex({
     filters,
     can,
 }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search);
     const [deleting, setDeleting] = useState<BranchRow | null>(null);
     const firstRender = useRef(true);
@@ -70,22 +72,24 @@ export default function BranchesIndex({
 
     return (
         <>
-            <Head title="Branches" />
+            <Head title={t('Branches')} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
                 <PageHeader
-                    title="Branches"
+                    title={t('Branches')}
                     description={
                         salon
-                            ? `The places where ${salon.name} serves customers.`
-                            : 'The places where a salon serves customers.'
+                            ? t('The places where :salon serves customers.', {
+                                  salon: salon.name,
+                              })
+                            : t('The places where a salon serves customers.')
                     }
                     actions={
                         can.create && (
                             <Button asChild>
                                 <Link href={branches.create()}>
                                     <Plus />
-                                    Add branch
+                                    {t('Add branch')}
                                 </Link>
                             </Button>
                         )
@@ -102,7 +106,7 @@ export default function BranchesIndex({
                                     htmlFor="branch-search"
                                     className="sr-only"
                                 >
-                                    Search branches
+                                    {t('Search branches')}
                                 </label>
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
@@ -110,7 +114,7 @@ export default function BranchesIndex({
                                     type="search"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search by name or address"
+                                    placeholder={t('Search by name or address')}
                                     className="pl-9"
                                 />
                             </div>
@@ -121,17 +125,17 @@ export default function BranchesIndex({
                                 <thead className="bg-muted/50 text-[13px] text-muted-foreground">
                                     <tr>
                                         <th className="px-4 py-3 font-medium">
-                                            Branch
+                                            {t('Branch')}
                                         </th>
                                         <th className="hidden px-4 py-3 font-medium md:table-cell">
-                                            Phone
+                                            {t('Phone')}
                                         </th>
                                         <th className="px-4 py-3 font-medium">
-                                            Status
+                                            {t('Status')}
                                         </th>
                                         <th className="w-12 px-4 py-3">
                                             <span className="sr-only">
-                                                Actions
+                                                {t('Actions')}
                                             </span>
                                         </th>
                                     </tr>
@@ -162,8 +166,8 @@ export default function BranchesIndex({
                                                     }
                                                 >
                                                     {branch.is_active
-                                                        ? 'Open'
-                                                        : 'Closed'}
+                                                        ? t('Open')
+                                                        : t('Closed')}
                                                 </Badge>
                                             </td>
                                             <td className="px-4 py-3 text-right">
@@ -176,7 +180,12 @@ export default function BranchesIndex({
                                                             <Button
                                                                 variant="ghost"
                                                                 size="icon"
-                                                                aria-label={`Actions for ${branch.name}`}
+                                                                aria-label={t(
+                                                                    'Actions for :name',
+                                                                    {
+                                                                        name: branch.name,
+                                                                    },
+                                                                )}
                                                             >
                                                                 <MoreHorizontal />
                                                             </Button>
@@ -196,7 +205,9 @@ export default function BranchesIndex({
                                                                         )}
                                                                     >
                                                                         <Pencil />
-                                                                        Edit
+                                                                        {t(
+                                                                            'Edit',
+                                                                        )}
                                                                     </Link>
                                                                 </DropdownMenuItem>
                                                             )}
@@ -213,7 +224,9 @@ export default function BranchesIndex({
                                                                         }
                                                                     >
                                                                         <Trash2 />
-                                                                        Delete
+                                                                        {t(
+                                                                            'Delete',
+                                                                        )}
                                                                     </DropdownMenuItem>
                                                                 </>
                                                             )}
@@ -229,16 +242,16 @@ export default function BranchesIndex({
                             {page.data.length === 0 && (
                                 <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
                                     <p className="font-medium">
-                                        No branches match this search
+                                        {t('No branches match this search')}
                                     </p>
                                     <p className="max-w-sm text-sm text-muted-foreground">
-                                        Try another name or address.
+                                        {t('Try another name or address.')}
                                     </p>
                                 </div>
                             )}
                         </div>
 
-                        <Pagination page={page} noun="branches" />
+                        <Pagination page={page} noun={t('branches')} />
                     </div>
                 )}
             </div>
@@ -246,27 +259,33 @@ export default function BranchesIndex({
             <ConfirmDelete
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title={`Delete ${deleting?.name ?? 'this branch'}?`}
+                title={t('Delete :name?', {
+                    name: deleting?.name ?? t('this branch'),
+                })}
                 description={
                     <>
-                        Staff in this branch stay in the salon without a branch.
-                        This can't be undone.
+                        {t(
+                            "Staff in this branch stay in the salon without a branch. This can't be undone.",
+                        )}
                     </>
                 }
                 action={deleting ? branches.destroy(deleting.id) : null}
-                confirmLabel="Delete branch"
+                confirmLabel={t('Delete branch')}
             />
         </>
     );
 }
 
 function NoSalon() {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-16 text-center shadow-xs">
-            <p className="font-medium">You don't work in a salon yet</p>
+            <p className="font-medium">{t("You don't work in a salon yet")}</p>
             <p className="max-w-sm text-sm text-muted-foreground">
-                Ask the platform team to add your account to a salon. Super
-                admins pick a salon to work in from the Salons page.
+                {t(
+                    'Ask the platform team to add your account to a salon. Super admins pick a salon to work in from the Salons page.',
+                )}
             </p>
         </div>
     );

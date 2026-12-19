@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import roles from '@/routes/admin/roles';
 
 type EditableRole = {
@@ -33,13 +34,20 @@ const groupLabel = (group: string) => group[0].toUpperCase() + group.slice(1);
 
 export default function RoleForm({ role, permissionGroups }: Props) {
     const editing = role !== null;
+    const { t } = useTranslation();
     const action = editing
         ? RoleController.update.form(role.id)
         : RoleController.store.form();
 
     return (
         <>
-            <Head title={editing ? `Edit ${role.name}` : 'Add role'} />
+            <Head
+                title={
+                    editing
+                        ? t('Edit :name', { name: role.name })
+                        : t('Add role')
+                }
+            />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
                 <Link
@@ -47,12 +55,16 @@ export default function RoleForm({ role, permissionGroups }: Props) {
                     className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" />
-                    All roles
+                    {t('All roles')}
                 </Link>
 
                 <PageHeader
-                    title={editing ? `Edit ${role.name}` : 'Add role'}
-                    description="Tick what people with this role may do. New modules add their permissions in app/Support/Authorization.php."
+                    title={
+                        editing
+                            ? t('Edit :name', { name: role.name })
+                            : t('Add role')
+                    }
+                    description={t('Tick what people with this role may do.')}
                 />
 
                 <Form
@@ -63,7 +75,7 @@ export default function RoleForm({ role, permissionGroups }: Props) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2 border-b px-5 py-6 md:px-6">
-                                <Label htmlFor="name">Role name</Label>
+                                <Label htmlFor="name">{t('Role name')}</Label>
                                 <Input
                                     id="name"
                                     name="name"
@@ -80,8 +92,12 @@ export default function RoleForm({ role, permissionGroups }: Props) {
                                     className="text-[13px] text-muted-foreground"
                                 >
                                     {role?.is_system
-                                        ? 'System roles keep their name, because the code refers to it.'
-                                        : 'Lowercase letters, numbers and dashes.'}
+                                        ? t(
+                                              'System roles keep their name, because the code refers to it.',
+                                          )
+                                        : t(
+                                              'Lowercase letters, numbers and dashes.',
+                                          )}
                                 </p>
                                 <InputError message={errors.name} />
                             </div>
@@ -94,7 +110,7 @@ export default function RoleForm({ role, permissionGroups }: Props) {
                                             className="grid gap-3 px-5 py-5 md:grid-cols-[13rem_1fr] md:px-6"
                                         >
                                             <legend className="float-left font-medium md:pt-2">
-                                                {groupLabel(group)}
+                                                {t(groupLabel(group))}
                                             </legend>
                                             <div className="flex flex-wrap gap-2">
                                                 {permissions.map(
@@ -112,11 +128,13 @@ export default function RoleForm({ role, permissionGroups }: Props) {
                                                                     permission,
                                                                 )}
                                                             />
-                                                            {actionLabel[
-                                                                permission.split(
-                                                                    '.',
-                                                                )[1]
-                                                            ] ?? permission}
+                                                            {t(
+                                                                actionLabel[
+                                                                    permission.split(
+                                                                        '.',
+                                                                    )[1]
+                                                                ] ?? permission,
+                                                            )}
                                                         </label>
                                                     ),
                                                 )}
@@ -132,11 +150,15 @@ export default function RoleForm({ role, permissionGroups }: Props) {
 
                             <div className="flex flex-col-reverse gap-2 border-t bg-muted/30 px-5 py-4 sm:flex-row sm:justify-end md:px-6">
                                 <Button variant="outline" asChild>
-                                    <Link href={roles.index()}>Cancel</Link>
+                                    <Link href={roles.index()}>
+                                        {t('Cancel')}
+                                    </Link>
                                 </Button>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
-                                    {editing ? 'Save changes' : 'Create role'}
+                                    {editing
+                                        ? t('Save changes')
+                                        : t('Create role')}
                                 </Button>
                             </div>
                         </>

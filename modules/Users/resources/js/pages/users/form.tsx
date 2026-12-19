@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import users from '@/routes/admin/users';
 
 type EditableUser = {
@@ -35,13 +36,20 @@ const roleHints: Record<string, string> = {
 
 export default function UserForm({ user, roles, isSelf = false }: Props) {
     const editing = user !== null;
+    const { t } = useTranslation();
     const action = editing
         ? UserController.update.form(user.id)
         : UserController.store.form();
 
     return (
         <>
-            <Head title={editing ? `Edit ${user.name}` : 'Add user'} />
+            <Head
+                title={
+                    editing
+                        ? t('Edit :name', { name: user.name })
+                        : t('Add user')
+                }
+            />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
                 <Link
@@ -49,15 +57,17 @@ export default function UserForm({ user, roles, isSelf = false }: Props) {
                     className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" />
-                    All users
+                    {t('All users')}
                 </Link>
 
                 <PageHeader
-                    title={editing ? user.name : 'Add user'}
+                    title={editing ? user.name : t('Add user')}
                     description={
                         editing
                             ? user.email
-                            : 'Create an account and pick what this person can do. They sign in with the email and password you set here.'
+                            : t(
+                                  'Create an account and pick what this person can do. They sign in with the email and password you set here.',
+                              )
                     }
                 />
 
@@ -70,11 +80,13 @@ export default function UserForm({ user, roles, isSelf = false }: Props) {
                     {({ processing, errors }) => (
                         <>
                             <Section
-                                title="Profile"
-                                description="The name shows in the admin. The email is how they sign in."
+                                title={t('Profile')}
+                                description={t(
+                                    'The name shows in the admin. The email is how they sign in.',
+                                )}
                             >
                                 <Field
-                                    label="Name"
+                                    label={t('Name')}
                                     htmlFor="name"
                                     error={errors.name}
                                 >
@@ -88,7 +100,7 @@ export default function UserForm({ user, roles, isSelf = false }: Props) {
                                     />
                                 </Field>
                                 <Field
-                                    label="Email address"
+                                    label={t('Email address')}
                                     htmlFor="email"
                                     error={errors.email}
                                 >
@@ -111,28 +123,32 @@ export default function UserForm({ user, roles, isSelf = false }: Props) {
                                     />
                                     <span>
                                         <span className="font-medium">
-                                            Mark email as verified
+                                            {t('Mark email as verified')}
                                         </span>
                                         <span className="block text-muted-foreground">
-                                            Leave it off to make them confirm
-                                            the address before they can use the
-                                            admin.
+                                            {t(
+                                                'Leave it off to make them confirm the address before they can use the admin.',
+                                            )}
                                         </span>
                                     </span>
                                 </label>
                             </Section>
 
                             <Section
-                                title="Password"
+                                title={t('Password')}
                                 description={
                                     editing
-                                        ? 'Leave both fields empty to keep the current password.'
-                                        : 'Share it with them in a safe way. They can change it under Settings.'
+                                        ? t(
+                                              'Leave both fields empty to keep the current password.',
+                                          )
+                                        : t(
+                                              'Share it with them in a safe way. They can change it under Settings.',
+                                          )
                                 }
                             >
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <Field
-                                        label="Password"
+                                        label={t('Password')}
                                         htmlFor="password"
                                         error={errors.password}
                                     >
@@ -145,7 +161,7 @@ export default function UserForm({ user, roles, isSelf = false }: Props) {
                                         />
                                     </Field>
                                     <Field
-                                        label="Confirm password"
+                                        label={t('Confirm password')}
                                         htmlFor="password_confirmation"
                                         error={errors.password_confirmation}
                                     >
@@ -160,18 +176,24 @@ export default function UserForm({ user, roles, isSelf = false }: Props) {
                             </Section>
 
                             <Section
-                                title="Roles"
+                                title={t('Roles')}
                                 description={
                                     isSelf
-                                        ? 'You can’t change your own roles, so you can’t lock yourself out. Ask another admin.'
-                                        : 'A person can hold more than one role. Their permissions add up.'
+                                        ? t(
+                                              'You can’t change your own roles, so you can’t lock yourself out. Ask another admin.',
+                                          )
+                                        : t(
+                                              'A person can hold more than one role. Their permissions add up.',
+                                          )
                                 }
                             >
                                 <fieldset
                                     disabled={isSelf}
                                     className="grid gap-2 disabled:opacity-60"
                                 >
-                                    <legend className="sr-only">Roles</legend>
+                                    <legend className="sr-only">
+                                        {t('Roles')}
+                                    </legend>
                                     {roles.map((role) => (
                                         <label
                                             key={role}
@@ -191,11 +213,11 @@ export default function UserForm({ user, roles, isSelf = false }: Props) {
                                             />
                                             <span className="text-sm">
                                                 <span className="font-medium">
-                                                    {roleLabel(role)}
+                                                    {t(roleLabel(role))}
                                                 </span>
                                                 {roleHints[role] && (
                                                     <span className="block text-muted-foreground">
-                                                        {roleHints[role]}
+                                                        {t(roleHints[role])}
                                                     </span>
                                                 )}
                                             </span>
@@ -209,11 +231,15 @@ export default function UserForm({ user, roles, isSelf = false }: Props) {
 
                             <div className="flex flex-col-reverse gap-2 border-t bg-muted/30 px-5 py-4 sm:flex-row sm:justify-end md:px-6">
                                 <Button variant="outline" asChild>
-                                    <Link href={users.index()}>Cancel</Link>
+                                    <Link href={users.index()}>
+                                        {t('Cancel')}
+                                    </Link>
                                 </Button>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
-                                    {editing ? 'Save changes' : 'Create user'}
+                                    {editing
+                                        ? t('Save changes')
+                                        : t('Create user')}
                                 </Button>
                             </div>
                         </>

@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -22,9 +23,11 @@ export default function Login({
     canResetPassword,
     canRegister,
 }: Props) {
+    const { t } = useTranslation();
+
     return (
         <>
-            <Head title="Sign in" />
+            <Head title={t('Sign in')} />
 
             {status && (
                 <p
@@ -43,7 +46,7 @@ export default function Login({
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email address</Label>
+                            <Label htmlFor="email">{t('Email address')}</Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -51,7 +54,7 @@ export default function Login({
                                 required
                                 autoFocus
                                 autoComplete="username webauthn"
-                                placeholder="you@company.com"
+                                placeholder={t('you@company.com')}
                                 className="h-12 rounded-lg px-4 text-base md:text-[15px]"
                                 aria-invalid={!!errors.email}
                                 aria-describedby={
@@ -66,13 +69,15 @@ export default function Login({
 
                         <div className="grid gap-2">
                             <div className="flex items-baseline justify-between">
-                                <Label htmlFor="password">Password</Label>
+                                <Label htmlFor="password">
+                                    {t('Password')}
+                                </Label>
                                 {canResetPassword && (
                                     <TextLink
                                         href={request()}
                                         className="text-[13px] text-muted-foreground hover:text-foreground"
                                     >
-                                        Forgot password?
+                                        {t('Forgot password?')}
                                     </TextLink>
                                 )}
                             </div>
@@ -97,7 +102,7 @@ export default function Login({
 
                         <label className="flex w-fit cursor-pointer items-center gap-3 text-sm">
                             <Checkbox id="remember" name="remember" />
-                            Keep me signed in on this device
+                            {t('Keep me signed in on this device')}
                         </label>
 
                         <Button
@@ -108,7 +113,7 @@ export default function Login({
                             data-test="login-button"
                         >
                             {processing && <Spinner />}
-                            Sign in
+                            {t('Sign in')}
                         </Button>
                     </>
                 )}
@@ -118,8 +123,10 @@ export default function Login({
 
             {canRegister && (
                 <p className="mt-8 text-sm text-muted-foreground">
-                    New here?{' '}
-                    <TextLink href="/register">Create an account</TextLink>
+                    {t('New here?')}{' '}
+                    <TextLink href="/register">
+                        {t('Create an account')}
+                    </TextLink>
                 </p>
             )}
         </>

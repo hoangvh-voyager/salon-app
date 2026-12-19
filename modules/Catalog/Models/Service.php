@@ -2,6 +2,7 @@
 
 namespace Modules\Catalog\Models;
 
+use App\Contracts\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -21,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['salon_id', 'name', 'category', 'duration_minutes', 'price', 'description', 'is_active'])]
-class Service extends Model
+class Service extends Model implements Auditable
 {
     /**
      * @return array<string, string>
@@ -33,5 +34,15 @@ class Service extends Model
             'price' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function auditName(): string
+    {
+        return $this->name;
+    }
+
+    public function auditSalonId(): ?int
+    {
+        return $this->salon_id;
     }
 }

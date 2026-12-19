@@ -10,8 +10,8 @@ use Illuminate\Support\ServiceProvider;
  * module is switched on.
  *
  * Fill in $singletons to bind repository contracts to their classes and
- * $policies to register policies; migrations in database/migrations are
- * loaded for you.
+ * $policies to register policies; migrations in database/migrations and
+ * translations in lang/{locale}.json are loaded for you.
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -37,6 +37,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $module = $this->app->make(ModuleManager::class)->find($this->module);
 
         $this->loadMigrationsFrom($module->path('database/migrations'));
+        $this->loadJsonTranslationsFrom($module->path('lang'));
 
         foreach ($this->policies as $model => $policy) {
             Gate::policy($model, $policy);
