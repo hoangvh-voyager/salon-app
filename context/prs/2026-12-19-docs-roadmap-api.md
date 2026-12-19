@@ -1,7 +1,7 @@
 # Thêm phase API vào lộ trình
 
 - **Nhánh**: `docs/roadmap-api`
-- **PR**: (điền khi mở)
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/6
 - **Trạng thái**: chờ review
 
 ## Mục tiêu
@@ -33,4 +33,4 @@ Bee hỏi (19/12/2026) web hiện viết vào `routes/web.php` thì sau này là
 
 ## Còn dở / việc tiếp theo
 
-- PR #4 (phase 1) cũng sửa `docs/roadmap.md` và `docs/qa.md`; merge PR nào sau thì gộp `main` vào nhánh đó trước.
+- PR #4 (phase 1) cũng sửa `docs/roadmap.md` và `docs/qa.md`; đã thử gộp, không xung đột. Merge PR nào sau thì kiểm tra lại.
