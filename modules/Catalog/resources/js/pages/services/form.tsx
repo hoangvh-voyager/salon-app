@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import services from '@/routes/admin/services';
 
 type EditableService = {
@@ -30,6 +31,7 @@ const textareaClass =
     'min-h-24 w-full rounded-md border border-input bg-card px-3 py-2 text-base shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm';
 
 export default function ServiceForm({ service, categories }: Props) {
+    const { t } = useTranslation();
     const editing = service !== null;
     const action = editing
         ? ServiceController.update.form(service.id)
@@ -37,7 +39,13 @@ export default function ServiceForm({ service, categories }: Props) {
 
     return (
         <>
-            <Head title={editing ? `Edit ${service.name}` : 'Add service'} />
+            <Head
+                title={
+                    editing
+                        ? t('Edit :name', { name: service.name })
+                        : t('Add service')
+                }
+            />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
                 <Link
@@ -45,12 +53,14 @@ export default function ServiceForm({ service, categories }: Props) {
                     className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" />
-                    All services
+                    {t('All services')}
                 </Link>
 
                 <PageHeader
-                    title={editing ? service.name : 'Add service'}
-                    description="Customers see the name, time and price when they book."
+                    title={editing ? service.name : t('Add service')}
+                    description={t(
+                        'Customers see the name, time and price when they book.',
+                    )}
                 />
 
                 <Form
@@ -63,7 +73,9 @@ export default function ServiceForm({ service, categories }: Props) {
                             <section className="grid gap-5 px-5 py-6 md:px-6">
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <div className="grid gap-2">
-                                        <Label htmlFor="name">Name</Label>
+                                        <Label htmlFor="name">
+                                            {t('Name')}
+                                        </Label>
                                         <Input
                                             id="name"
                                             name="name"
@@ -76,7 +88,7 @@ export default function ServiceForm({ service, categories }: Props) {
                                     </div>
                                     <div className="grid gap-2">
                                         <Label htmlFor="category">
-                                            Category
+                                            {t('Category')}
                                         </Label>
                                         <Input
                                             id="category"
@@ -85,7 +97,9 @@ export default function ServiceForm({ service, categories }: Props) {
                                             defaultValue={
                                                 service?.category ?? ''
                                             }
-                                            placeholder="Hair, Nails, Massage…"
+                                            placeholder={t(
+                                                'Hair, Nails, Massage…',
+                                            )}
                                             aria-invalid={!!errors.category}
                                         />
                                         <datalist id="service-categories">
@@ -102,7 +116,7 @@ export default function ServiceForm({ service, categories }: Props) {
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <div className="grid gap-2">
                                         <Label htmlFor="duration_minutes">
-                                            Time (minutes)
+                                            {t('Time (minutes)')}
                                         </Label>
                                         <Input
                                             id="duration_minutes"
@@ -125,7 +139,7 @@ export default function ServiceForm({ service, categories }: Props) {
                                     </div>
                                     <div className="grid gap-2">
                                         <Label htmlFor="price">
-                                            Price (VND)
+                                            {t('Price (VND)')}
                                         </Label>
                                         <Input
                                             id="price"
@@ -142,7 +156,7 @@ export default function ServiceForm({ service, categories }: Props) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="description">
-                                        Description
+                                        {t('Description')}
                                     </Label>
                                     <textarea
                                         id="description"
@@ -166,11 +180,12 @@ export default function ServiceForm({ service, categories }: Props) {
                                     />
                                     <span>
                                         <span className="font-medium">
-                                            On sale
+                                            {t('On sale')}
                                         </span>
                                         <span className="block text-muted-foreground">
-                                            Hidden services stay in the list but
-                                            customers can't book them.
+                                            {t(
+                                                "Hidden services stay in the list but customers can't book them.",
+                                            )}
                                         </span>
                                     </span>
                                 </label>
@@ -178,13 +193,15 @@ export default function ServiceForm({ service, categories }: Props) {
 
                             <div className="flex flex-col-reverse gap-2 border-t bg-muted/30 px-5 py-4 sm:flex-row sm:justify-end md:px-6">
                                 <Button variant="outline" asChild>
-                                    <Link href={services.index()}>Cancel</Link>
+                                    <Link href={services.index()}>
+                                        {t('Cancel')}
+                                    </Link>
                                 </Button>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
                                     {editing
-                                        ? 'Save changes'
-                                        : 'Create service'}
+                                        ? t('Save changes')
+                                        : t('Create service')}
                                 </Button>
                             </div>
                         </>

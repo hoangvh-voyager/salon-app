@@ -11,7 +11,7 @@ Phần mềm đặt lịch và quản lý nhân viên cho tiệm spa, salon tóc
 - **Khách hàng:** tiệm 1 đến 3 chi nhánh, 3 đến 20 nhân viên, đang nhận lịch qua Zalo, sổ tay hoặc Excel và tính lương cuối tháng bằng tay.
 - **Một sản phẩm gộp:** lịch hẹn và nhân sự đi cùng nhau, vì ca làm quyết định giờ trống để khách đặt, và lương phần lớn là hoa hồng từ dịch vụ đã làm.
 - **Phần nhân sự chỉ cho nhân viên tiệm:** xếp ca, chấm công, hoa hồng, lương theo dịch vụ. Không làm thuế TNCN, BHXH hay phần mềm nhân sự chung.
-- **Còn mở:** nhắm loại tiệm nào trước (spa, salon tóc hay nail), xem `Q1` trong `qa.md`. Các module nền dùng chung cho cả ba.
+- **Nhắm trước:** salon tóc và tiệm nail; spa (liệu trình nhiều buổi) để sau MVP, theo `Q1` trong `qa.md`. Các module nền dùng chung cho cả ba.
 
 ## Vai trò người dùng
 
@@ -34,7 +34,7 @@ Tài khoản có role tiệm thuộc đúng một tiệm qua `salon_user`. Chủ
 | `Salons`                             | Tiệm (tenant), chi nhánh, đội ngũ và role theo tiệm     | 0 (xong) |
 | `Catalog`                            | Dịch vụ: nhóm, thời lượng, giá (VND)                    | 0 (xong) |
 | `Staff`                              | Hồ sơ nhân viên, chức vụ, chi nhánh, dịch vụ làm được   | 0 (xong) |
-| Audit log                            | Nhật ký ai làm gì, lúc nào trong tiệm                   | Phase 1  |
+| `Audit`                              | Nhật ký ai làm gì, lúc nào trong tiệm                   | 1 (xong) |
 | Ca làm                               | Xếp ca theo tuần, ngày nghỉ; ca quyết định giờ trống    | Phase 2  |
 | Lịch hẹn                             | Lịch theo nhân viên, chống trùng giờ, trạng thái hẹn    | Phase 3  |
 | Khách hàng                           | Hồ sơ, lịch sử dịch vụ, ghi chú                         | Phase 2  |
@@ -52,7 +52,7 @@ Thứ tự và ước lượng thời gian của từng phase ở `roadmap.md` (
 - Giao diện điện thoại phải dùng tốt từ đầu: lễ tân và kỹ thuật viên dùng điện thoại nhiều hơn máy tính.
 - Tiền lưu bằng số nguyên VND (cột `unsignedInteger` hoặc `unsignedBigInteger`), không dùng số thực.
 - Mỗi tiệm tính hoa hồng một kiểu: hỏi kỹ trước khi thiết kế bảng hoa hồng và lương.
-- Giao diện đang tiếng Anh; chuyển sang tiếng Việt ở phase 1, trước khi cho tiệm dùng thử.
+- Giao diện tiếng Việt là mặc định, vẫn giữ tiếng Anh; mỗi người chọn ngôn ngữ trong Settings > Giao diện (`Q3`). Chữ mới trên giao diện phải có bản dịch, xem mục Ngôn ngữ trong `AGENTS.md`.
 
 ## Điểm khác biệt muốn thử
 

@@ -10,19 +10,20 @@ Stack: Laravel 13 (PHP 8.3+), React 19 + Inertia 3 + TypeScript, Tailwind 4, sha
 
 ## Lệnh
 
-| Việc                         | Lệnh                                         |
-| ---------------------------- | -------------------------------------------- |
-| Chạy dev                     | `composer dev`                               |
-| Test PHP                     | `php artisan test --compact`                 |
-| Test một file / một module   | `php artisan test --compact modules/Users`   |
-| Format PHP                   | `vendor/bin/pint`                            |
-| PHPStan (level 7)            | `vendor/bin/phpstan analyse`                 |
-| Lint + format frontend       | `npm run check:fix`                          |
-| Kiểm tra TypeScript          | `npm run types:check`                        |
-| Build frontend               | `npm run build`                              |
-| Sinh lại route/action cho TS | `php artisan wayfinder:generate --with-form` |
-| Xem module                   | `php artisan module:list`                    |
-| Tạo module                   | `php artisan module:make Blog`               |
+| Việc                          | Lệnh                                         |
+| ----------------------------- | -------------------------------------------- |
+| Chạy dev                      | `composer dev`                               |
+| Test PHP                      | `php artisan test --compact`                 |
+| Test một file / một module    | `php artisan test --compact modules/Users`   |
+| Format PHP                    | `vendor/bin/pint`                            |
+| PHPStan (level 7)             | `vendor/bin/phpstan analyse`                 |
+| Lint + format frontend        | `npm run check:fix`                          |
+| Kiểm tra TypeScript           | `npm run types:check`                        |
+| Build frontend                | `npm run build`                              |
+| Sinh lại route/action cho TS  | `php artisan wayfinder:generate --with-form` |
+| Xem module                    | `php artisan module:list`                    |
+| Nạp dữ liệu mẫu (1 tiệm demo) | `php artisan db:seed --class=DemoSeeder`     |
+| Tạo module                    | `php artisan module:make Blog`               |
 
 Wayfinder đọc schema database để sinh kiểu, nên chạy `php artisan migrate` trước khi build hoặc `types:check`.
 
@@ -91,6 +92,19 @@ Từ vựng: tiệm = `Salon`, chi nhánh = `Branch`, dịch vụ = `Service`, n
 - **Frontend** gọi route qua Wayfinder (`@/actions/...`, `@/routes/...`), không gõ URL tay. Dùng component trong `resources/js/components/admin/` và `components/ui/`.
 - PHP theo Pint (preset Laravel); TS theo `vp check`. Code, tên biến, comment viết tiếng Anh; README và tài liệu cho người viết tiếng Việt.
 - PHPStan level 7 phải sạch. Không thêm `@phpstan-ignore` hay baseline để cho qua.
+
+## Ngôn ngữ
+
+Giao diện tiếng Việt là mặc định, tiếng Anh vẫn giữ. Chi tiết ở `.claude/rules/frontend.md`.
+
+- Mọi chữ người dùng thấy đều qua hàm dịch: `t('Save')` ở frontend (`useTranslation()` từ `@/lib/i18n`), `__('Service created.')` ở PHP. Khóa là câu tiếng Anh, tham số viết `:name`.
+- Thêm khóa mới thì thêm bản dịch vào `lang/vi.json` (phần lõi) hoặc `modules/{Name}/lang/vi.json` (module). `tests/Feature/TranslationsTest.php` báo khóa thiếu.
+- Chữ đến từ biến (tên role, nhãn trường trong nhật ký) thì test không tự thấy: tự thêm khóa đó vào `vi.json`. Nhãn menu trong `module.json` thì test có kiểm tra.
+- Giờ lưu UTC, hiển thị theo `APP_DISPLAY_TIMEZONE`; ngày giờ và số ở frontend định dạng bằng `intlLocale` của `useTranslation()`.
+
+## Dữ liệu mẫu
+
+`php artisan db:seed --class=DemoSeeder` gọi `Modules\{Name}\Seeders\DemoSeeder` của từng module đang bật, theo `priority`. Module mới muốn có dữ liệu mẫu thì thêm class đó, tìm tiệm demo bằng `Database\Seeders\DemoSeeder::SALON_NAME`, và giữ cho việc chạy lại không tạo trùng.
 
 ## File không được sửa tay
 

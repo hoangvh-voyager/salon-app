@@ -33,4 +33,9 @@ interface CurrentSalon
      * Whether the branch belongs to the current salon.
      */
     public function hasBranch(int $branchId): bool;
+
+    /**
+     * Whether the account is a member of the current salon.
+     */
+    public function hasMember(int $userId): bool;
 }

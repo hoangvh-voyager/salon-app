@@ -1,0 +1,20 @@
+{
+    "StaffMember": "Staff member",
+    "field.address": "Address",
+    "field.branch_id": "Branch",
+    "field.category": "Category",
+    "field.description": "Description",
+    "field.duration_minutes": "Time (minutes)",
+    "field.email": "Email",
+    "field.email_verified_at": "Email verified",
+    "field.hired_on": "Started on",
+    "field.is_active": "Active",
+    "field.name": "Name",
+    "field.notes": "Notes",
+    "field.password": "Password",
+    "field.phone": "Phone",
+    "field.position": "Job",
+    "field.price": "Price",
+    "field.slug": "Slug",
+    "field.user_id": "Account"
+}

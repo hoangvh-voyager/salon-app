@@ -1,15 +1,18 @@
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Paginated } from '@/types';
 
 export default function Pagination<T>({
     page,
-    noun = 'results',
+    noun,
 }: {
     page: Paginated<T>;
     noun?: string;
 }) {
+    const { t } = useTranslation();
+
     if (page.total === 0) {
         return null;
     }
@@ -19,16 +22,24 @@ export default function Pagination<T>({
 
     return (
         <nav
-            aria-label="Pagination"
+            aria-label={t('Pagination')}
             className="flex flex-col items-center justify-between gap-3 border-t px-4 py-3 sm:flex-row"
         >
             <p className="tabular text-sm text-muted-foreground">
-                {page.from}–{page.to} of {page.total} {noun}
+                {t(':from–:to of :total :noun', {
+                    from: page.from ?? 0,
+                    to: page.to ?? 0,
+                    total: page.total,
+                    noun: noun ?? t('results'),
+                })}
             </p>
 
             {page.last_page > 1 && (
                 <div className="flex items-center gap-1">
-                    <PageLink href={page.prev_page_url} label="Previous page">
+                    <PageLink
+                        href={page.prev_page_url}
+                        label={t('Previous page')}
+                    >
                         <ChevronLeft className="size-4" />
                     </PageLink>
                     {numbered.map((link, i) =>
@@ -37,7 +48,9 @@ export default function Pagination<T>({
                                 key={i}
                                 href={link.url}
                                 active={link.active}
-                                label={`Page ${link.label}`}
+                                label={t('Page :number', {
+                                    number: link.label,
+                                })}
                             >
                                 {link.label}
                             </PageLink>
@@ -50,7 +63,7 @@ export default function Pagination<T>({
                             </span>
                         ),
                     )}
-                    <PageLink href={page.next_page_url} label="Next page">
+                    <PageLink href={page.next_page_url} label={t('Next page')}>
                         <ChevronRight className="size-4" />
                     </PageLink>
                 </div>

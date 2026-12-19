@@ -2,6 +2,7 @@
 
 namespace Modules\Staff\Models;
 
+use App\Contracts\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -23,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['salon_id', 'branch_id', 'name', 'phone', 'email', 'position', 'hired_on', 'is_active'])]
-class StaffMember extends Model
+class StaffMember extends Model implements Auditable
 {
     public const MANAGER = 'manager';
 
@@ -46,5 +47,15 @@ class StaffMember extends Model
             'hired_on' => 'date',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function auditName(): string
+    {
+        return $this->name;
+    }
+
+    public function auditSalonId(): ?int
+    {
+        return $this->salon_id;
     }
 }

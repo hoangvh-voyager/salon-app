@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import team from '@/routes/admin/team';
 import { salonRoleHint, salonRoleLabel } from '../../lib/salon-roles';
 
@@ -31,6 +32,7 @@ export default function TeamMemberForm({
     roles,
     isSelf = false,
 }: Props) {
+    const { t } = useTranslation();
     const editing = member !== null;
     const action = editing
         ? TeamController.update.form(member.id)
@@ -39,7 +41,13 @@ export default function TeamMemberForm({
 
     return (
         <>
-            <Head title={editing ? `Edit ${member.name}` : 'Add person'} />
+            <Head
+                title={
+                    editing
+                        ? t('Edit :name', { name: member.name })
+                        : t('Add person')
+                }
+            />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
                 <Link
@@ -47,15 +55,18 @@ export default function TeamMemberForm({
                     className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" />
-                    Whole team
+                    {t('Whole team')}
                 </Link>
 
                 <PageHeader
-                    title={editing ? member.name : 'Add person'}
+                    title={editing ? member.name : t('Add person')}
                     description={
                         editing
                             ? member.email
-                            : `Create an account in ${salon?.name ?? 'your salon'}. They sign in with the email and password you set here.`
+                            : t(
+                                  'Create an account in :salon. They sign in with the email and password you set here.',
+                                  { salon: salon?.name ?? t('your salon') },
+                              )
                     }
                 />
 
@@ -68,11 +79,13 @@ export default function TeamMemberForm({
                     {({ processing, errors }) => (
                         <>
                             <Section
-                                title="Profile"
-                                description="The email is how they sign in."
+                                title={t('Profile')}
+                                description={t(
+                                    'The email is how they sign in.',
+                                )}
                             >
                                 <Field
-                                    label="Name"
+                                    label={t('Name')}
                                     htmlFor="name"
                                     error={errors.name}
                                 >
@@ -86,7 +99,7 @@ export default function TeamMemberForm({
                                     />
                                 </Field>
                                 <Field
-                                    label="Email address"
+                                    label={t('Email address')}
                                     htmlFor="email"
                                     error={errors.email}
                                 >
@@ -103,16 +116,20 @@ export default function TeamMemberForm({
                             </Section>
 
                             <Section
-                                title="Password"
+                                title={t('Password')}
                                 description={
                                     editing
-                                        ? 'Leave both fields empty to keep the current password.'
-                                        : 'Share it with them in a safe way. They can change it under Settings.'
+                                        ? t(
+                                              'Leave both fields empty to keep the current password.',
+                                          )
+                                        : t(
+                                              'Share it with them in a safe way. They can change it under Settings.',
+                                          )
                                 }
                             >
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <Field
-                                        label="Password"
+                                        label={t('Password')}
                                         htmlFor="password"
                                         error={errors.password}
                                     >
@@ -125,7 +142,7 @@ export default function TeamMemberForm({
                                         />
                                     </Field>
                                     <Field
-                                        label="Confirm password"
+                                        label={t('Confirm password')}
                                         htmlFor="password_confirmation"
                                         error={errors.password_confirmation}
                                     >
@@ -140,11 +157,15 @@ export default function TeamMemberForm({
                             </Section>
 
                             <Section
-                                title="Role"
+                                title={t('Role')}
                                 description={
                                     isSelf
-                                        ? 'You can’t change your own role, so you can’t lock yourself out.'
-                                        : 'What this person can see and change in the salon.'
+                                        ? t(
+                                              'You can’t change your own role, so you can’t lock yourself out.',
+                                          )
+                                        : t(
+                                              'What this person can see and change in the salon.',
+                                          )
                                 }
                             >
                                 {isSelf && (
@@ -158,7 +179,9 @@ export default function TeamMemberForm({
                                     disabled={isSelf}
                                     className="grid gap-2 disabled:opacity-60"
                                 >
-                                    <legend className="sr-only">Role</legend>
+                                    <legend className="sr-only">
+                                        {t('Role')}
+                                    </legend>
                                     {roles.map((role) => (
                                         <label
                                             key={role}
@@ -175,11 +198,15 @@ export default function TeamMemberForm({
                                             />
                                             <span className="text-sm">
                                                 <span className="font-medium">
-                                                    {salonRoleLabel(role)}
+                                                    {t(salonRoleLabel(role))}
                                                 </span>
                                                 {salonRoleHint(role) && (
                                                     <span className="block text-muted-foreground">
-                                                        {salonRoleHint(role)}
+                                                        {t(
+                                                            salonRoleHint(
+                                                                role,
+                                                            ) ?? '',
+                                                        )}
                                                     </span>
                                                 )}
                                             </span>
@@ -191,11 +218,15 @@ export default function TeamMemberForm({
 
                             <div className="flex flex-col-reverse gap-2 border-t bg-muted/30 px-5 py-4 sm:flex-row sm:justify-end md:px-6">
                                 <Button variant="outline" asChild>
-                                    <Link href={team.index()}>Cancel</Link>
+                                    <Link href={team.index()}>
+                                        {t('Cancel')}
+                                    </Link>
                                 </Button>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
-                                    {editing ? 'Save changes' : 'Add person'}
+                                    {editing
+                                        ? t('Save changes')
+                                        : t('Add person')}
                                 </Button>
                             </div>
                         </>

@@ -33,6 +33,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useInitials } from '@/hooks/use-initials';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import users from '@/routes/admin/users';
 import type { Paginated } from '@/types';
@@ -63,12 +64,6 @@ type Props = {
 
 const ALL_ROLES = '__all';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-});
-
 export default function UsersIndex({
     users: page,
     filters,
@@ -79,6 +74,12 @@ export default function UsersIndex({
     const [search, setSearch] = useState(filters.search);
     const [deleting, setDeleting] = useState<UserRow | null>(null);
     const firstRender = useRef(true);
+    const { t, intlLocale } = useTranslation();
+    const dateFormat = new Intl.DateTimeFormat(intlLocale, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
 
     const apply = (next: Partial<Filters>) => {
         const query = { ...filters, ...next };
@@ -123,18 +124,20 @@ export default function UsersIndex({
 
     return (
         <>
-            <Head title="Users" />
+            <Head title={t('Users')} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
                 <PageHeader
-                    title="Users"
-                    description="Everyone who can sign in to this admin, and the roles that decide what they can do."
+                    title={t('Users')}
+                    description={t(
+                        'Everyone who can sign in to this admin, and the roles that decide what they can do.',
+                    )}
                     actions={
                         can.create && (
                             <Button asChild>
                                 <Link href={users.create()}>
                                     <Plus />
-                                    Add user
+                                    {t('Add user')}
                                 </Link>
                             </Button>
                         )
@@ -145,7 +148,7 @@ export default function UsersIndex({
                     <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center">
                         <div className="relative flex-1">
                             <label htmlFor="user-search" className="sr-only">
-                                Search users
+                                {t('Search users')}
                             </label>
                             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
@@ -153,14 +156,14 @@ export default function UsersIndex({
                                 type="search"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search by name or email"
+                                placeholder={t('Search by name or email')}
                                 className="pl-9"
                             />
                         </div>
 
                         <div className="flex items-center gap-2">
                             <label htmlFor="role-filter" className="sr-only">
-                                Filter by role
+                                {t('Filter by role')}
                             </label>
                             <Select
                                 value={filters.role || ALL_ROLES}
@@ -178,11 +181,11 @@ export default function UsersIndex({
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value={ALL_ROLES}>
-                                        All roles
+                                        {t('All roles')}
                                     </SelectItem>
                                     {roles.map((role) => (
                                         <SelectItem key={role} value={role}>
-                                            {roleLabel(role)}
+                                            {t(roleLabel(role))}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -197,7 +200,7 @@ export default function UsersIndex({
                                     }}
                                 >
                                     <X />
-                                    Clear
+                                    {t('Clear')}
                                 </Button>
                             )}
                         </div>
@@ -208,26 +211,28 @@ export default function UsersIndex({
                             <thead className="bg-muted/50 text-[13px] text-muted-foreground">
                                 <tr>
                                     <SortHeader
-                                        label="Name"
+                                        label={t('Name')}
                                         column="name"
                                         filters={filters}
                                         onSort={sortBy}
                                     />
                                     <th className="px-4 py-3 font-medium">
-                                        Roles
+                                        {t('Roles')}
                                     </th>
                                     <th className="hidden px-4 py-3 font-medium md:table-cell">
-                                        Status
+                                        {t('Status')}
                                     </th>
                                     <SortHeader
-                                        label="Joined"
+                                        label={t('Joined')}
                                         column="created_at"
                                         filters={filters}
                                         onSort={sortBy}
                                         className="hidden md:table-cell"
                                     />
                                     <th className="w-12 px-4 py-3">
-                                        <span className="sr-only">Actions</span>
+                                        <span className="sr-only">
+                                            {t('Actions')}
+                                        </span>
                                     </th>
                                 </tr>
                             </thead>
@@ -276,7 +281,7 @@ export default function UsersIndex({
                                                     ))
                                                 ) : (
                                                     <span className="text-[13px] text-muted-foreground">
-                                                        No role
+                                                        {t('No role')}
                                                     </span>
                                                 )}
                                             </div>
@@ -293,8 +298,8 @@ export default function UsersIndex({
                                                     )}
                                                 />
                                                 {user.email_verified_at
-                                                    ? 'Verified'
-                                                    : 'Email not verified'}
+                                                    ? t('Verified')
+                                                    : t('Email not verified')}
                                             </span>
                                         </td>
                                         <td className="tabular hidden px-4 py-3 text-[13px] whitespace-nowrap text-muted-foreground md:table-cell">
@@ -313,7 +318,12 @@ export default function UsersIndex({
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            aria-label={`Actions for ${user.name}`}
+                                                            aria-label={t(
+                                                                'Actions for :name',
+                                                                {
+                                                                    name: user.name,
+                                                                },
+                                                            )}
                                                         >
                                                             <MoreHorizontal />
                                                         </Button>
@@ -332,7 +342,7 @@ export default function UsersIndex({
                                                                     )}
                                                                 >
                                                                     <Pencil />
-                                                                    Edit
+                                                                    {t('Edit')}
                                                                 </Link>
                                                             </DropdownMenuItem>
                                                         )}
@@ -350,7 +360,7 @@ export default function UsersIndex({
                                                                 }
                                                             >
                                                                 <Trash2 />
-                                                                Delete
+                                                                {t('Delete')}
                                                             </DropdownMenuItem>
                                                         )}
                                                     </DropdownMenuContent>
@@ -366,34 +376,38 @@ export default function UsersIndex({
                             <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
                                 <p className="font-medium">
                                     {filtered
-                                        ? 'No users match these filters'
-                                        : 'No users yet'}
+                                        ? t('No users match these filters')
+                                        : t('No users yet')}
                                 </p>
                                 <p className="max-w-sm text-sm text-muted-foreground">
                                     {filtered
-                                        ? 'Try another name or email, or clear the filters.'
-                                        : 'Add the first user to give someone access.'}
+                                        ? t(
+                                              'Try another name or email, or clear the filters.',
+                                          )
+                                        : t(
+                                              'Add the first user to give someone access.',
+                                          )}
                                 </p>
                             </div>
                         )}
                     </div>
 
-                    <Pagination page={page} noun="users" />
+                    <Pagination page={page} noun={t('users')} />
                 </div>
             </div>
 
             <ConfirmDelete
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title={`Delete ${deleting?.name ?? 'this user'}?`}
-                description={
-                    <>
-                        {deleting?.email} loses access right away. This can't be
-                        undone.
-                    </>
-                }
+                title={t('Delete :name?', {
+                    name: deleting?.name ?? t('this user'),
+                })}
+                description={t(
+                    ":email loses access right away. This can't be undone.",
+                    { email: deleting?.email ?? '' },
+                )}
                 action={deleting ? users.destroy(deleting.id) : null}
-                confirmLabel="Delete user"
+                confirmLabel={t('Delete user')}
             />
         </>
     );

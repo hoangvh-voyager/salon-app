@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Dates are stored in UTC and shown, or filtered by day, in this zone.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Ho_Chi_Minh'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
@@ -78,11 +81,22 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'vi'),
+
+    /*
+    | Languages users can pick in Settings, with each name in its own
+    | language. Translations live in lang/{code}.json and
+    | modules/{Name}/lang/{code}.json.
+    */
+
+    'locales' => [
+        'vi' => 'Tiếng Việt',
+        'en' => 'English',
+    ],
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE', 'vi_VN'),
 
     /*
     |--------------------------------------------------------------------------

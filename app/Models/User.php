@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contracts\Auditable;
 use App\Support\Authorization;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -31,7 +32,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements Auditable, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -53,5 +54,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isSuperAdmin(): bool
     {
         return $this->hasRole(Authorization::SUPER_ADMIN);
+    }
+
+    public function auditName(): string
+    {
+        return $this->name;
+    }
+
+    public function auditSalonId(): ?int
+    {
+        return null;
     }
 }

@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import salons from '@/routes/admin/salons';
 
 type EditableSalon = {
@@ -28,13 +29,20 @@ type Props = {
 
 export default function SalonForm({ salon, people }: Props) {
     const editing = salon !== null;
+    const { t } = useTranslation();
     const action = editing
         ? SalonController.update.form(salon.id)
         : SalonController.store.form();
 
     return (
         <>
-            <Head title={editing ? `Edit ${salon.name}` : 'Add salon'} />
+            <Head
+                title={
+                    editing
+                        ? t('Edit :name', { name: salon.name })
+                        : t('Add salon')
+                }
+            />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
                 <Link
@@ -42,15 +50,17 @@ export default function SalonForm({ salon, people }: Props) {
                     className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" />
-                    All salons
+                    {t('All salons')}
                 </Link>
 
                 <PageHeader
-                    title={editing ? salon.name : 'Add salon'}
+                    title={editing ? salon.name : t('Add salon')}
                     description={
                         editing
-                            ? 'Change the shop details and who works here.'
-                            : 'A new salon gets its first branch straight away, so the owner can add services and staff right after.'
+                            ? t('Change the shop details and who works here.')
+                            : t(
+                                  'A new salon gets its first branch straight away, so the owner can add services and staff right after.',
+                              )
                     }
                 />
 
@@ -62,11 +72,13 @@ export default function SalonForm({ salon, people }: Props) {
                     {({ processing, errors }) => (
                         <>
                             <Section
-                                title="Shop"
-                                description="Customers see the name and phone number when they book."
+                                title={t('Shop')}
+                                description={t(
+                                    'Customers see the name and phone number when they book.',
+                                )}
                             >
                                 <Field
-                                    label="Name"
+                                    label={t('Name')}
                                     htmlFor="name"
                                     error={errors.name}
                                 >
@@ -81,7 +93,7 @@ export default function SalonForm({ salon, people }: Props) {
                                 </Field>
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <Field
-                                        label="Phone"
+                                        label={t('Phone')}
                                         htmlFor="phone"
                                         error={errors.phone}
                                     >
@@ -94,7 +106,7 @@ export default function SalonForm({ salon, people }: Props) {
                                         />
                                     </Field>
                                     <Field
-                                        label="Address"
+                                        label={t('Address')}
                                         htmlFor="address"
                                         error={errors.address}
                                     >
@@ -117,29 +129,33 @@ export default function SalonForm({ salon, people }: Props) {
                                     />
                                     <span>
                                         <span className="font-medium">
-                                            Salon is active
+                                            {t('Salon is active')}
                                         </span>
                                         <span className="block text-muted-foreground">
-                                            Switch it off to pause the shop
-                                            without losing its data.
+                                            {t(
+                                                'Switch it off to pause the shop without losing its data.',
+                                            )}
                                         </span>
                                     </span>
                                 </label>
                             </Section>
 
                             <Section
-                                title="People"
-                                description="Accounts that work in this salon. Each account can belong to one salon only."
+                                title={t('People')}
+                                description={t(
+                                    'Accounts that work in this salon. Each account can belong to one salon only.',
+                                )}
                             >
                                 {people.length === 0 ? (
                                     <p className="text-sm text-muted-foreground">
-                                        Everyone already works in a salon. Add
-                                        an account on the Users page first.
+                                        {t(
+                                            'Everyone already works in a salon. Add an account on the Users page first.',
+                                        )}
                                     </p>
                                 ) : (
                                     <fieldset className="grid gap-2">
                                         <legend className="sr-only">
-                                            People
+                                            {t('People')}
                                         </legend>
                                         {people.map((person) => (
                                             <label
@@ -177,11 +193,15 @@ export default function SalonForm({ salon, people }: Props) {
 
                             <div className="flex flex-col-reverse gap-2 border-t bg-muted/30 px-5 py-4 sm:flex-row sm:justify-end md:px-6">
                                 <Button variant="outline" asChild>
-                                    <Link href={salons.index()}>Cancel</Link>
+                                    <Link href={salons.index()}>
+                                        {t('Cancel')}
+                                    </Link>
                                 </Button>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
-                                    {editing ? 'Save changes' : 'Create salon'}
+                                    {editing
+                                        ? t('Save changes')
+                                        : t('Create salon')}
                                 </Button>
                             </div>
                         </>

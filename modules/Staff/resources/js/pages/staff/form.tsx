@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/lib/i18n';
 import staffRoutes from '@/routes/admin/staff';
 import { positionLabel } from '../../lib/positions';
 
@@ -42,6 +43,7 @@ export default function StaffForm({
     branches,
     services,
 }: Props) {
+    const { t } = useTranslation();
     const editing = member !== null;
     const action = editing
         ? StaffMemberController.update.form(member.id)
@@ -50,7 +52,11 @@ export default function StaffForm({
     return (
         <>
             <Head
-                title={editing ? `Edit ${member.name}` : 'Add staff member'}
+                title={
+                    editing
+                        ? t('Edit :name', { name: member.name })
+                        : t('Add staff member')
+                }
             />
 
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
@@ -59,12 +65,14 @@ export default function StaffForm({
                     className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                     <ArrowLeft className="size-4" />
-                    All staff
+                    {t('All staff')}
                 </Link>
 
                 <PageHeader
-                    title={editing ? member.name : 'Add staff member'}
-                    description="A staff profile doesn't need a sign-in. Pick the services this person can do, so bookings only go to the right people."
+                    title={editing ? member.name : t('Add staff member')}
+                    description={t(
+                        "A staff profile doesn't need a sign-in. Pick the services this person can do, so bookings only go to the right people.",
+                    )}
                 />
 
                 <Form
@@ -75,11 +83,13 @@ export default function StaffForm({
                     {({ processing, errors }) => (
                         <>
                             <Section
-                                title="Profile"
-                                description="How the salon reaches this person."
+                                title={t('Profile')}
+                                description={t(
+                                    'How the salon reaches this person.',
+                                )}
                             >
                                 <Field
-                                    label="Full name"
+                                    label={t('Full name')}
                                     htmlFor="name"
                                     error={errors.name}
                                 >
@@ -94,7 +104,7 @@ export default function StaffForm({
                                 </Field>
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <Field
-                                        label="Phone"
+                                        label={t('Phone')}
                                         htmlFor="phone"
                                         error={errors.phone}
                                     >
@@ -107,7 +117,7 @@ export default function StaffForm({
                                         />
                                     </Field>
                                     <Field
-                                        label="Email"
+                                        label={t('Email')}
                                         htmlFor="email"
                                         error={errors.email}
                                     >
@@ -123,12 +133,14 @@ export default function StaffForm({
                             </Section>
 
                             <Section
-                                title="Work"
-                                description="Their job, where they work and since when."
+                                title={t('Work')}
+                                description={t(
+                                    'Their job, where they work and since when.',
+                                )}
                             >
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <Field
-                                        label="Job"
+                                        label={t('Job')}
                                         htmlFor="position"
                                         error={errors.position}
                                     >
@@ -152,7 +164,7 @@ export default function StaffForm({
                                         </select>
                                     </Field>
                                     <Field
-                                        label="Branch"
+                                        label={t('Branch')}
                                         htmlFor="branch_id"
                                         error={errors.branch_id}
                                     >
@@ -168,7 +180,9 @@ export default function StaffForm({
                                             className={selectClass}
                                             aria-invalid={!!errors.branch_id}
                                         >
-                                            <option value="">Any branch</option>
+                                            <option value="">
+                                                {t('Any branch')}
+                                            </option>
                                             {branches.map((branch) => (
                                                 <option
                                                     key={branch.id}
@@ -181,7 +195,7 @@ export default function StaffForm({
                                     </Field>
                                 </div>
                                 <Field
-                                    label="Started on"
+                                    label={t('Started on')}
                                     htmlFor="hired_on"
                                     error={errors.hired_on}
                                 >
@@ -205,29 +219,33 @@ export default function StaffForm({
                                     />
                                     <span>
                                         <span className="font-medium">
-                                            Works here now
+                                            {t('Works here now')}
                                         </span>
                                         <span className="block text-muted-foreground">
-                                            Turn it off when someone leaves, to
-                                            keep their history.
+                                            {t(
+                                                'Turn it off when someone leaves, to keep their history.',
+                                            )}
                                         </span>
                                     </span>
                                 </label>
                             </Section>
 
                             <Section
-                                title="Services"
-                                description="What this person can do. Only services on sale are listed."
+                                title={t('Services')}
+                                description={t(
+                                    'What this person can do. Only services on sale are listed.',
+                                )}
                             >
                                 {services.length === 0 ? (
                                     <p className="text-sm text-muted-foreground">
-                                        The salon has no services on sale yet.
-                                        Add them on the Services page first.
+                                        {t(
+                                            'The salon has no services on sale yet. Add them on the Services page first.',
+                                        )}
                                     </p>
                                 ) : (
                                     <fieldset className="grid gap-2 sm:grid-cols-2">
                                         <legend className="sr-only">
-                                            Services
+                                            {t('Services')}
                                         </legend>
                                         {services.map((service) => (
                                             <label
@@ -268,14 +286,14 @@ export default function StaffForm({
                             <div className="flex flex-col-reverse gap-2 border-t bg-muted/30 px-5 py-4 sm:flex-row sm:justify-end md:px-6">
                                 <Button variant="outline" asChild>
                                     <Link href={staffRoutes.index()}>
-                                        Cancel
+                                        {t('Cancel')}
                                     </Link>
                                 </Button>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
                                     {editing
-                                        ? 'Save changes'
-                                        : 'Add staff member'}
+                                        ? t('Save changes')
+                                        : t('Add staff member')}
                                 </Button>
                             </div>
                         </>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 const label = (role: string) =>
@@ -9,6 +10,8 @@ const label = (role: string) =>
         .join(' ');
 
 export default function RoleBadge({ role }: { role: string }) {
+    const { t } = useTranslation();
+
     return (
         <span
             className={cn(
@@ -20,7 +23,7 @@ export default function RoleBadge({ role }: { role: string }) {
                       : 'border-border bg-card text-muted-foreground',
             )}
         >
-            {label(role)}
+            {t(label(role))}
         </span>
     );
 }

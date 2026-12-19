@@ -40,6 +40,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => app()->getLocale(),
+            'locales' => HandleLocale::supported(),
             'auth' => [
                 'user' => $request->user(),
                 // Lets the UI hide links the user can't use. The server still

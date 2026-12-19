@@ -14,6 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n';
 import team from '@/routes/admin/team';
 import type { Paginated } from '@/types';
 import { salonRoleLabel } from '../../lib/salon-roles';
@@ -40,6 +41,7 @@ export default function TeamIndex({
     filters,
     can,
 }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search);
     const [deleting, setDeleting] = useState<MemberRow | null>(null);
     const firstRender = useRef(true);
@@ -71,22 +73,27 @@ export default function TeamIndex({
 
     return (
         <>
-            <Head title="Team" />
+            <Head title={t('Team')} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-8">
                 <PageHeader
-                    title="Team"
+                    title={t('Team')}
                     description={
                         salon
-                            ? `The people who sign in to ${salon.name}, and what each one can do.`
-                            : 'The people who sign in to a salon, and what each one can do.'
+                            ? t(
+                                  'The people who sign in to :salon, and what each one can do.',
+                                  { salon: salon.name },
+                              )
+                            : t(
+                                  'The people who sign in to a salon, and what each one can do.',
+                              )
                     }
                     actions={
                         can.create && (
                             <Button asChild>
                                 <Link href={team.create()}>
                                     <Plus />
-                                    Add person
+                                    {t('Add person')}
                                 </Link>
                             </Button>
                         )
@@ -103,7 +110,7 @@ export default function TeamIndex({
                                     htmlFor="team-search"
                                     className="sr-only"
                                 >
-                                    Search the team
+                                    {t('Search the team')}
                                 </label>
                                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
@@ -111,7 +118,7 @@ export default function TeamIndex({
                                     type="search"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search by name or email"
+                                    placeholder={t('Search by name or email')}
                                     className="pl-9"
                                 />
                             </div>
@@ -122,14 +129,14 @@ export default function TeamIndex({
                                 <thead className="bg-muted/50 text-[13px] text-muted-foreground">
                                     <tr>
                                         <th className="px-4 py-3 font-medium">
-                                            Person
+                                            {t('Person')}
                                         </th>
                                         <th className="px-4 py-3 font-medium">
-                                            Role
+                                            {t('Role')}
                                         </th>
                                         <th className="w-12 px-4 py-3">
                                             <span className="sr-only">
-                                                Actions
+                                                {t('Actions')}
                                             </span>
                                         </th>
                                     </tr>
@@ -145,7 +152,7 @@ export default function TeamIndex({
                                                     {member.name}
                                                     {member.is_self && (
                                                         <span className="ml-1.5 font-normal text-muted-foreground">
-                                                            (you)
+                                                            {t('(you)')}
                                                         </span>
                                                     )}
                                                 </span>
@@ -162,8 +169,10 @@ export default function TeamIndex({
                                                             : 'outline'
                                                     }
                                                 >
-                                                    {salonRoleLabel(
-                                                        member.role,
+                                                    {t(
+                                                        salonRoleLabel(
+                                                            member.role,
+                                                        ),
                                                     )}
                                                 </Badge>
                                             </td>
@@ -177,7 +186,12 @@ export default function TeamIndex({
                                                             <Button
                                                                 variant="ghost"
                                                                 size="icon"
-                                                                aria-label={`Actions for ${member.name}`}
+                                                                aria-label={t(
+                                                                    'Actions for :name',
+                                                                    {
+                                                                        name: member.name,
+                                                                    },
+                                                                )}
                                                             >
                                                                 <MoreHorizontal />
                                                             </Button>
@@ -197,7 +211,9 @@ export default function TeamIndex({
                                                                         )}
                                                                     >
                                                                         <Pencil />
-                                                                        Edit
+                                                                        {t(
+                                                                            'Edit',
+                                                                        )}
                                                                     </Link>
                                                                 </DropdownMenuItem>
                                                             )}
@@ -214,7 +230,9 @@ export default function TeamIndex({
                                                                         }
                                                                     >
                                                                         <Trash2 />
-                                                                        Remove
+                                                                        {t(
+                                                                            'Remove',
+                                                                        )}
                                                                     </DropdownMenuItem>
                                                                 </>
                                                             )}
@@ -230,16 +248,16 @@ export default function TeamIndex({
                             {page.data.length === 0 && (
                                 <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
                                     <p className="font-medium">
-                                        No one matches this search
+                                        {t('No one matches this search')}
                                     </p>
                                     <p className="max-w-sm text-sm text-muted-foreground">
-                                        Try another name or email.
+                                        {t('Try another name or email.')}
                                     </p>
                                 </div>
                             )}
                         </div>
 
-                        <Pagination page={page} noun="people" />
+                        <Pagination page={page} noun={t('people')} />
                     </div>
                 )}
             </div>
@@ -247,28 +265,33 @@ export default function TeamIndex({
             <ConfirmDelete
                 open={deleting !== null}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title={`Remove ${deleting?.name ?? 'this person'}?`}
+                title={t('Remove :name?', {
+                    name: deleting?.name ?? t('this person'),
+                })}
                 description={
                     <>
-                        Their account is deleted and they can no longer sign in.
-                        Their staff profile, if they have one, stays. This can't
-                        be undone.
+                        {t(
+                            "Their account is deleted and they can no longer sign in. Their staff profile, if they have one, stays. This can't be undone.",
+                        )}
                     </>
                 }
                 action={deleting ? team.destroy(deleting.id) : null}
-                confirmLabel="Remove person"
+                confirmLabel={t('Remove person')}
             />
         </>
     );
 }
 
 function NoSalon() {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-16 text-center shadow-xs">
-            <p className="font-medium">You don't work in a salon yet</p>
+            <p className="font-medium">{t("You don't work in a salon yet")}</p>
             <p className="max-w-sm text-sm text-muted-foreground">
-                Ask the platform team to add your account to a salon. Super
-                admins pick a salon to work in from the Salons page.
+                {t(
+                    'Ask the platform team to add your account to a salon. Super admins pick a salon to work in from the Salons page.',
+                )}
             </p>
         </div>
     );
