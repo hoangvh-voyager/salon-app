@@ -4,12 +4,11 @@ namespace Modules\Catalog\Seeders;
 
 use Database\Seeders\DemoSeeder as Demo;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Models\Service;
 
 /**
- * A price list for the demo salon: hair and nail services at prices a
- * mid-range shop in Ho Chi Minh City might charge.
+ * A price list for each demo salon: the services of its trades, at prices
+ * a mid-range shop in Vietnam might charge.
  */
 class DemoSeeder extends Seeder
 {
@@ -40,21 +39,35 @@ class DemoSeeder extends Seeder
         ['Vẽ móng nghệ thuật (10 ngón)', 'Nail', 60, 200000],
         ['Tháo gel', 'Nail', 20, 50000],
         ['Ngâm chân thảo dược', 'Nail', 30, 100000],
+        ['Massage body tinh dầu', 'Spa', 60, 350000],
+        ['Massage đá nóng', 'Spa', 90, 500000],
+        ['Massage cổ vai gáy', 'Spa', 45, 250000],
+        ['Chăm sóc da mặt cơ bản', 'Spa', 60, 300000],
+        ['Lấy nhân mụn', 'Spa', 60, 250000],
+        ['Đắp mặt nạ collagen', 'Spa', 30, 150000],
+        ['Tẩy tế bào chết toàn thân', 'Spa', 45, 300000],
+        ['Xông hơi thảo dược', 'Spa', 30, 120000],
     ];
 
     public function run(): void
     {
-        $salonId = DB::table('salons')->where('name', Demo::SALON_NAME)->value('id');
+        foreach (Demo::SALONS as $key => $demo) {
+            $salonId = Demo::salonId($key);
 
-        if ($salonId === null) {
-            return;
-        }
+            if ($salonId === null) {
+                continue;
+            }
 
-        foreach (self::SERVICES as [$name, $category, $minutes, $price]) {
-            Service::firstOrCreate(
-                ['salon_id' => (int) $salonId, 'name' => $name],
-                ['category' => $category, 'duration_minutes' => $minutes, 'price' => $price, 'is_active' => true],
-            );
+            foreach (self::SERVICES as [$name, $category, $minutes, $price]) {
+                if (! in_array($category, $demo['trades'], true)) {
+                    continue;
+                }
+
+                Service::firstOrCreate(
+                    ['salon_id' => $salonId, 'name' => $name],
+                    ['category' => $category, 'duration_minutes' => $minutes, 'price' => $price, 'is_active' => true],
+                );
+            }
         }
     }
 }

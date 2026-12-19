@@ -118,11 +118,21 @@ Test vẫn chạy trên SQLite in-memory (cấu hình trong `phpunit.xml`), khô
 
 ### Dữ liệu mẫu và ngôn ngữ
 
-Muốn xem app với dữ liệu thật hơn (1 salon tóc và nail, 2 chi nhánh, 21 dịch vụ, 8 nhân viên, 4 tài khoản theo vai trò, mật khẩu `demo12345`):
+Ở máy local, `php artisan migrate --seed` đã nạp sẵn 3 tiệm demo. Ở môi trường khác, hoặc muốn nạp lại sau khi xóa dữ liệu:
 
 ```bash
 php artisan db:seed --class=DemoSeeder
 ```
+
+| Tiệm                      | Loại      | Chi nhánh | Dịch vụ | Nhân viên | Tài khoản (mật khẩu `demo12345`)                                               |
+| ------------------------- | --------- | --------- | ------- | --------- | ------------------------------------------------------------------------------ |
+| Salon Mây (demo), TP.HCM  | Tóc, nail | 2         | 21      | 8         | `chu@`, `quanly@`, `letan@`, `kythuat@demo.salon.test`                         |
+| Mai Nails (demo), Hà Nội  | Nail      | 1         | 11      | 4         | `chu.mai@`, `letan.mai@`, `kythuat.mai@demo.salon.test`                        |
+| Lotus Spa (demo), Đà Nẵng | Spa, tóc  | 2         | 18      | 7         | `chu.lotus@`, `quanly.lotus@`, `letan.lotus@`, `kythuat.lotus@demo.salon.test` |
+
+Mỗi tiệm có vài dòng nhật ký hoạt động mẫu. Có thêm `admin@demo.salon.test`, tài khoản admin nền tảng không thuộc tiệm nào. Đăng nhập lần lượt chủ hai tiệm để thấy tiệm này không xem được dữ liệu tiệm kia.
+
+Viết test thì dùng factory: `Salon::factory()`, `Branch::factory()`, `Service::factory()->forSalon($id)`, `StaffMember::factory()->forSalon($id)->atBranch($branchId)`, `AuditLog::factory()->forSalon($id)->by($user)`.
 
 Giao diện mặc định là tiếng Việt; mỗi người đổi sang tiếng Anh ở Settings > Giao diện.
 
