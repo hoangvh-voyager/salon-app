@@ -2,7 +2,7 @@
 
 File này có hai phần:
 
-1. **Câu hỏi cần Bee chốt.** Mỗi câu có mã `Qn`, phase cần câu trả lời, và một gợi ý mặc định. Nếu chưa trả lời kịp, agent làm theo gợi ý mặc định và ghi rõ trong PR. Trả lời bằng cách sửa dòng "Trả lời" ngay dưới câu hỏi, hoặc nhắn trong chat.
+1. **Câu hỏi cần Bee chốt.** Mỗi câu có mã `Qn`, phase cần câu trả lời, và một gợi ý mặc định. Nếu chưa trả lời kịp, agent làm theo gợi ý mặc định và ghi rõ trong PR. Trả lời bằng cách sửa dòng "Trả lời" ngay dưới câu hỏi, hoặc nhắn trong chat. Mã câu hỏi không đổi: câu thêm sau lấy số tiếp theo và đứng ở mục phase của nó.
 2. **Kiểm thử tay theo phase.** Các bước chạy trên staging trước khi coi một phase là xong (xem tiêu chí chung trong [`roadmap.md`](roadmap.md)).
 
 ## Phần 1: Câu hỏi cần chốt
@@ -13,7 +13,7 @@ File này có hai phần:
 Gợi ý: salon tóc và nail trước, vì lịch ngắn, nhiều khách vãng lai, hoa hồng theo dịch vụ rõ ràng. Spa có liệu trình nhiều buổi, để sau MVP.
 Trả lời:
 
-**Q2. Đã có tiệm nào sẵn sàng dùng thử chưa? Mấy chi nhánh, mấy nhân viên, đang dùng gì?** (cần trước phase 2, để hỏi cách tiệm làm thật; dùng ở phase 7)
+**Q2. Đã có tiệm nào sẵn sàng dùng thử chưa? Mấy chi nhánh, mấy nhân viên, đang dùng gì?** (cần trước phase 2, để hỏi cách tiệm làm thật; dùng ở phase 8)
 Gợi ý: tìm 2 đến 3 tiệm quen, 1 chi nhánh, 5 đến 10 nhân viên. Phỏng vấn ngắn về cách xếp ca, tính hoa hồng trước khi làm phase 2 và 5.
 Trả lời:
 
@@ -81,24 +81,34 @@ Trả lời:
 Gợi ý: quét mã QR dán tại tiệm, mã đổi mỗi ngày; không kiểm tra GPS hay Wi-Fi trong MVP; ghi phút đi muộn, phạt tiền do quản lý nhập tay.
 Trả lời:
 
-### Đặt lịch online (phase 6)
+### API (phase 6)
+
+**Q21. App di động làm cho ai trước, và khi nào?** (cần trước phase 6, quyết định endpoint nào làm trước)
+Gợi ý: trước mắt API phục vụ trang đặt lịch công khai (phase 7); app cho nhân viên tiệm (lễ tân, kỹ thuật viên xem lịch và hoa hồng) làm sau thử nghiệm, vì web trên điện thoại đã đủ dùng lúc đầu. App cho khách để sau, Zalo Mini App có thể thay.
+Trả lời:
+
+**Q22. Đồng ý cài `laravel/sanctum` (đăng nhập bằng token, gói chính chủ Laravel) và một gói sinh tài liệu OpenAPI (ví dụ `dedoc/scramble`) không?** (cần trước phase 6)
+Gợi ý: cài cả hai. Sanctum là cách Laravel khuyên dùng cho app di động và trang cùng tên miền; gói tài liệu giúp người làm app không phải đoán dữ liệu. Agent cần Bee đồng ý trước khi cài gói mới.
+Trả lời:
+
+### Đặt lịch online (phase 7)
 
 **Q17. Khách đặt online có cần xác minh số điện thoại (OTP) hay đặt cọc không?**
 Gợi ý: không OTP, không cọc trong MVP; lịch online vào trạng thái "chờ xác nhận", lễ tân gọi lại. OTP qua SMS hoặc Zalo tốn phí, để khi có tiệm cần.
 Trả lời:
 
-### Sau MVP (phase 7 và 8)
+### Sau MVP (phase 8 và 9)
 
 **Q18. Nhắc lịch cho khách qua kênh nào?**
 Gợi ý: email trước (miễn phí), sau đó Zalo ZNS khi có tiệm trả phí.
 Trả lời:
 
 **Q19. Giá dự kiến và thời gian dùng thử?**
-Gợi ý: tính theo chi nhánh mỗi tháng, dùng thử 30 ngày; chốt con số sau phase 7.
+Gợi ý: tính theo chi nhánh mỗi tháng, dùng thử 30 ngày; chốt con số sau phase 8.
 Trả lời:
 
 **Q20. Tên thương hiệu và tên miền chính thức? Repo GitHub để riêng tư không?**
-Gợi ý: chốt trước phase 7. Repo nên chuyển sang Private trước khi có dữ liệu tiệm thật.
+Gợi ý: chốt trước phase 8. Repo nên chuyển sang Private trước khi có dữ liệu tiệm thật.
 Trả lời:
 
 ## Phần 2: Kiểm thử tay theo phase
@@ -147,13 +157,20 @@ Chạy trên staging với dữ liệu mẫu, trên một điện thoại và m�
 
 ### Phase 6
 
+- [ ] Lấy token bằng tài khoản lễ tân mẫu (Postman hoặc `curl`), xem lịch hôm nay, tạo một lịch hẹn; lịch hiện ngay trên web.
+- [ ] Gọi API bằng token của tiệm khác; không thấy dữ liệu tiệm thứ nhất.
+- [ ] Thu hồi thiết bị ở Settings; token cũ bị từ chối.
+- [ ] Mở `/docs/api` trên staging; thấy đủ endpoint của các module.
+
+### Phase 7
+
 - [ ] Mở link đặt lịch trên điện thoại bằng 4G, đặt xong không cần tài khoản (mục tiêu dưới 1 phút).
 - [ ] Giờ đã có lịch tại quầy không hiện ra trên trang online.
 - [ ] Lễ tân thấy thông báo lịch mới và xác nhận được.
 - [ ] Đặt liên tục nhiều lần bằng một số điện thoại; bị giới hạn.
 - [ ] Tắt đặt online trong cài đặt; link báo tiệm tạm không nhận lịch.
 
-### Phase 7
+### Phase 8
 
 - [ ] Bản production có sao lưu hằng ngày và báo lỗi về email hoặc Sentry.
 - [ ] Trang chính sách bảo mật và điều khoản mở được từ trang đăng nhập và trang đặt lịch.
