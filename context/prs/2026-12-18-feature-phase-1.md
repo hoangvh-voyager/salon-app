@@ -18,12 +18,15 @@ Làm các output của phase 1 trong `docs/roadmap.md` mà code làm được: g
 - Không ghi giá trị của cột ẩn (mật khẩu, mã hai lớp, `remember_token`) và các cột thời gian; đổi mật khẩu chỉ ghi là đã đổi, không ghi giá trị.
 - Dữ liệu mẫu: mỗi module có `Seeders\DemoSeeder` riêng, `Database\Seeders\DemoSeeder` gọi theo `priority` của module đang bật, để lõi không biết module nào. Không dùng Faker (Faker chỉ cài ở dev), tên và số điện thoại cố định để dễ thử, số điện thoại dạng `0900 000 xxx`.
 - Thêm job CI chạy test trên MySQL 8.4, vì production theo `Q4` dùng MySQL mà trước đây test chỉ chạy SQLite.
+- Nhật ký của tài khoản (`User::auditSalonId()` là null): chỉ ghi vào tiệm hiện tại khi tài khoản là thành viên tiệm đó (`CurrentSalon::hasMember`). Bản đầu ghi vào tiệm của người thao tác, nên super admin đang chọn tiệm A mà sửa tài khoản tiệm B hoặc tài khoản admin nền tảng thì tên, email lộ vào nhật ký tiệm A (phát hiện khi review). Khi xóa tài khoản, tiệm được đọc ở `eloquent.deleting` vì dòng `salon_user` bị cascade xóa trước `deleted`; giữ trong `WeakMap` static vì listener được tạo mới mỗi sự kiện (singleton giữ `ModuleManager` cũ).
 
 ## Đã cân nhắc và loại
 
 - `spatie/laravel-activitylog`: Bee chọn tự viết (`Q5`).
 - `react-i18next` hoặc `laravel-react-i18n`: thêm gói, hai nguồn bản dịch.
 - Lưu ngôn ngữ trong cột `users.locale`: trang đăng nhập vẫn cần cookie, thêm migration cho lõi.
+- `AuditRecorder` để module Audit tự query `salon_user`: phụ thuộc vào schema của Salons, trái luật chỉ dùng contract.
+- Đăng ký `AuditRecorder` là singleton để giữ tiệm giữa `deleting` và `deleted`: object giữ `ModuleManager` lúc tạo, tắt module sau đó không có tác dụng.
 
 ## Thay đổi chính
 
@@ -42,6 +45,7 @@ Làm các output của phase 1 trong `docs/roadmap.md` mà code làm được: g
 - CI: test trên PHP 8.3, 8.4, 8.5 và MySQL; Pint, `vp check`, `types:check`, PHPStan level 7.
 - `tests/Feature/LocaleTest.php`, `TranslationsTest.php`, `DemoSeederTest.php`, `modules/Audit/Tests/Feature`.
 - Chưa kiểm tra bằng mắt trên trình duyệt: môi trường của agent không cài được gói npm và composer mà không hỏi.
+- Review: thêm test tài khoản tiệm khác và admin nền tảng không vào nhật ký tiệm đang chọn, đổi tên và xóa thành viên đội vẫn vào đúng tiệm. Sau khi merge `main` (Docker): toàn bộ bước CI chạy trong Sail đều qua, 151 test passed, 2 skipped.
 
 ## Còn dở / việc tiếp theo
 

@@ -131,6 +131,58 @@ class AuditLogTest extends TestCase
                 ->where('actors', [['id' => $this->owner->id, 'name' => $this->owner->name]]));
     }
 
+    public function test_editing_an_account_from_another_salon_stays_out_of_the_current_salons_log()
+    {
+        $other = $this->makeSalon('Mai Nails');
+        $outsider = $this->staffOf($other, 'receptionist');
+        $platformAdmin = $this->admin();
+
+        foreach ([$outsider, $platformAdmin] as $user) {
+            $this->actingAs($this->superAdmin())
+                ->withSession(['salons.current' => $this->salonId])
+                ->put(route('admin.users.update', $user), [
+                    'name' => 'Renamed '.$user->id,
+                    'email' => $user->email,
+                    'password' => '',
+                    'password_confirmation' => '',
+                    'roles' => $user->getRoleNames()->all(),
+                ]);
+
+            $this->assertSame('Renamed '.$user->id, $user->refresh()->name);
+        }
+
+        $this->assertSame(0, AuditLog::query()->where('salon_id', $this->salonId)->count());
+    }
+
+    public function test_changes_to_a_team_members_account_go_to_their_salons_log()
+    {
+        $member = $this->staffOf($this->salonId, 'receptionist');
+
+        $this->actingAs($this->owner);
+        $member->update(['name' => 'Renamed receptionist']);
+
+        $this->assertSame(1, AuditLog::query()
+            ->where('salon_id', $this->salonId)
+            ->where('subject_name', 'Renamed receptionist')
+            ->count());
+    }
+
+    public function test_removing_a_team_member_is_logged_in_their_salon()
+    {
+        $member = $this->staffOf($this->salonId, 'receptionist');
+
+        $this->actingAs($this->owner)
+            ->delete(route('admin.team.destroy', $member))
+            ->assertRedirect();
+
+        $this->assertModelMissing($member);
+        $this->assertSame(1, AuditLog::query()
+            ->where('salon_id', $this->salonId)
+            ->where('event', 'deleted')
+            ->where('subject_id', $member->id)
+            ->count());
+    }
+
     public function test_the_log_can_be_filtered_by_person_and_day()
     {
         $manager = $this->staffOf($this->salonId, 'salon-manager');

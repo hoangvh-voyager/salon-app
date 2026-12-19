@@ -24,7 +24,7 @@ class AuditServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Event::listen(
-            ['eloquent.created: *', 'eloquent.updated: *', 'eloquent.deleted: *'],
+            ['eloquent.created: *', 'eloquent.updated: *', 'eloquent.deleting: *', 'eloquent.deleted: *'],
             [AuditRecorder::class, 'handle'],
         );
     }

@@ -70,6 +70,13 @@ class SessionCurrentSalon implements CurrentSalon
         return $id !== null && $this->branches->existsInSalon($branchId, $id);
     }
 
+    public function hasMember(int $userId): bool
+    {
+        $id = $this->id();
+
+        return $id !== null && $this->salons->idForMember($userId) === $id;
+    }
+
     /**
      * Makes the signed-in super admin work in this salon.
      */

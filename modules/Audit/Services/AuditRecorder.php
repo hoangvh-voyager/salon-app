@@ -6,11 +6,13 @@ use App\Contracts\Auditable;
 use App\Modules\ModuleManager;
 use BackedEnum;
 use DateTimeInterface;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Modules\Audit\Models\AuditLog;
 use Modules\Salons\Contracts\CurrentSalon;
+use WeakMap;
 
 /**
  * Writes an activity log entry when an Auditable model is created, updated
@@ -30,6 +32,15 @@ class AuditRecorder
      */
     private const MASKED = ['password'];
 
+    /**
+     * Salon of each account being deleted, read before its membership row
+     * is removed along with it. Static because the listener is resolved
+     * anew for each event; weak keys let deleted models be freed.
+     *
+     * @var WeakMap<Model, int|null>|null
+     */
+    private static ?WeakMap $deleting = null;
+
     public function __construct(
         private readonly AuthFactory $auth,
         private readonly CurrentSalon $salon,
@@ -38,8 +49,8 @@ class AuditRecorder
     ) {}
 
     /**
-     * Listener for "eloquent.created: *", "eloquent.updated: *" and
-     * "eloquent.deleted: *".
+     * Listener for "eloquent.created: *", "eloquent.updated: *",
+     * "eloquent.deleting: *" and "eloquent.deleted: *".
      *
      * @param  array<int, mixed>  $payload
      */
@@ -57,6 +68,13 @@ class AuditRecorder
             return;
         }
 
+        if (str_starts_with($eventName, 'eloquent.deleting:')) {
+            self::$deleting ??= new WeakMap;
+            self::$deleting[$model] = $this->salonOf($model);
+
+            return;
+        }
+
         $event = $this->eventFrom($eventName);
 
         if ($event === null) {
@@ -69,10 +87,14 @@ class AuditRecorder
             return;
         }
 
+        $salonId = $event === 'deleted' && self::$deleting !== null && self::$deleting->offsetExists($model)
+            ? self::$deleting[$model]
+            : $this->salonOf($model);
+
         $id = $model->getKey();
 
         AuditLog::create([
-            'salon_id' => $model->auditSalonId() ?? $this->salon->id(),
+            'salon_id' => $salonId,
             'user_id' => $user->getAuthIdentifier(),
             'user_name' => $user->name,
             'event' => $event,
@@ -83,6 +105,27 @@ class AuditRecorder
             'new_values' => $new,
             'ip_address' => $this->request->ip(),
         ]);
+    }
+
+    /**
+     * The salon whose log gets the entry. An account belongs to no salon
+     * table, so it goes to the current salon only when it is one of that
+     * salon's members: a super admin editing another salon's account, or a
+     * platform account, must not show up in the salon they are working in.
+     */
+    private function salonOf(Model&Auditable $model): ?int
+    {
+        $salonId = $model->auditSalonId();
+
+        if ($salonId !== null) {
+            return $salonId;
+        }
+
+        $key = $model->getKey();
+
+        return $model instanceof Authenticatable && is_int($key) && $this->salon->hasMember($key)
+            ? $this->salon->id()
+            : null;
     }
 
     private function eventFrom(string $eventName): ?string

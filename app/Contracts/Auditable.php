@@ -16,8 +16,9 @@ interface Auditable
     public function auditName(): string;
 
     /**
-     * The salon this record belongs to. Null means "the salon the user is
-     * working in", for records that live outside one salon, like accounts.
+     * The salon this record belongs to. Null for an account, which lives
+     * outside the salon tables: its changes go to the log of the salon the
+     * user is working in, only when the account is a member of that salon.
      */
     public function auditSalonId(): ?int;
 }
