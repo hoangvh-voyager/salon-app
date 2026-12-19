@@ -33,4 +33,4 @@ Bee hỏi (19/12/2026) web hiện viết vào `routes/web.php` thì sau này là
 
 ## Còn dở / việc tiếp theo
 
-- PR #4 (phase 1) cũng sửa `docs/roadmap.md` và `docs/qa.md`; đã thử gộp, không xung đột. Merge PR nào sau thì kiểm tra lại.
+- PR #4 (phase 1) đã merge; đã gộp `main` vào nhánh này, không xung đột, và ghi phase 1 là "Đang làm" (còn staging).

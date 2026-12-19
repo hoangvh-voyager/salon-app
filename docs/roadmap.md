@@ -9,7 +9,7 @@ Mỗi phase giao ra thứ dùng được, có tiêu chí "xong" kiểm tra đư�
 | Phase | Tên                           | Kết quả chính                                         | Ước lượng     | Trạng thái |
 | ----- | ----------------------------- | ----------------------------------------------------- | ------------- | ---------- |
 | 0     | Nền tảng nhiều tiệm           | Tiệm, chi nhánh, dịch vụ, nhân viên, role, trang Team | đã làm        | Xong       |
-| 1     | Sẵn sàng cho người dùng thật  | Giao diện tiếng Việt, audit log, dữ liệu mẫu, staging | 2 đến 3 tuần  | Chưa       |
+| 1     | Sẵn sàng cho người dùng thật  | Giao diện tiếng Việt, audit log, dữ liệu mẫu, staging | 2 đến 3 tuần  | Đang làm   |
 | 2     | Ca làm và khách hàng          | Giờ mở cửa, xếp ca, nghỉ phép, hồ sơ khách            | 3 tuần        | Chưa       |
 | 3     | Lịch hẹn                      | Lịch theo nhân viên, chống trùng, trạng thái hẹn      | 4 tuần        | Chưa       |
 | 4     | Thanh toán tại quầy           | Chốt dịch vụ, phiếu thu, VietQR, doanh thu ngày       | 3 tuần        | Chưa       |
@@ -40,7 +40,7 @@ Một phase chỉ "xong" khi có đủ:
 
 **Mục tiêu:** có một bản chạy trên mạng, giao diện tiếng Việt, ai làm gì đều có vết, để cho tiệm xem thử.
 
-**Tình trạng:** output 1, 2, 3, 5 làm trong nhánh `feature/phase-1`. Output 4 chờ Bee thuê VPS, tên miền và dịch vụ email theo `docs/deploy.md` phần 1.
+**Tình trạng:** output 1, 2, 3, 5 đã merge (PR #4). Output 4 chờ Bee thuê VPS, tên miền và dịch vụ email theo `docs/deploy.md` phần 1.
 
 **Output:**
 
