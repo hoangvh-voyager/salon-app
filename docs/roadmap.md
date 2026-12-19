@@ -6,19 +6,20 @@ Mỗi phase giao ra thứ dùng được, có tiêu chí "xong" kiểm tra đư�
 
 ## Tổng quan
 
-| Phase | Tên                          | Kết quả chính                                         | Ước lượng     | Trạng thái |
-| ----- | ---------------------------- | ----------------------------------------------------- | ------------- | ---------- |
-| 0     | Nền tảng nhiều tiệm          | Tiệm, chi nhánh, dịch vụ, nhân viên, role, trang Team | đã làm        | Xong       |
-| 1     | Sẵn sàng cho người dùng thật | Giao diện tiếng Việt, audit log, dữ liệu mẫu, staging | 2 đến 3 tuần  | Chưa       |
-| 2     | Ca làm và khách hàng         | Giờ mở cửa, xếp ca, nghỉ phép, hồ sơ khách            | 3 tuần        | Chưa       |
-| 3     | Lịch hẹn                     | Lịch theo nhân viên, chống trùng, trạng thái hẹn      | 4 tuần        | Chưa       |
-| 4     | Thanh toán tại quầy          | Chốt dịch vụ, phiếu thu, VietQR, doanh thu ngày       | 3 tuần        | Chưa       |
-| 5     | Hoa hồng, chấm công, lương   | Quy tắc hoa hồng, vào ca bằng QR, bảng lương          | 4 tuần        | Chưa       |
-| 6     | Đặt lịch online              | Trang công khai cho khách tự đặt                      | 3 tuần        | Chưa       |
-| 7     | Thử nghiệm với tiệm thật     | 2 đến 3 tiệm dùng hằng ngày trong 4 tuần              | 4 đến 6 tuần  | Chưa       |
-| 8     | Thương mại hóa (sau MVP)     | Thu phí thuê bao, nhắc lịch, liệu trình, kho          | theo phản hồi | Chưa       |
+| Phase | Tên                           | Kết quả chính                                         | Ước lượng     | Trạng thái |
+| ----- | ----------------------------- | ----------------------------------------------------- | ------------- | ---------- |
+| 0     | Nền tảng nhiều tiệm           | Tiệm, chi nhánh, dịch vụ, nhân viên, role, trang Team | đã làm        | Xong       |
+| 1     | Sẵn sàng cho người dùng thật  | Giao diện tiếng Việt, audit log, dữ liệu mẫu, staging | 2 đến 3 tuần  | Đang làm   |
+| 2     | Ca làm và khách hàng          | Giờ mở cửa, xếp ca, nghỉ phép, hồ sơ khách            | 3 tuần        | Chưa       |
+| 3     | Lịch hẹn                      | Lịch theo nhân viên, chống trùng, trạng thái hẹn      | 4 tuần        | Chưa       |
+| 4     | Thanh toán tại quầy           | Chốt dịch vụ, phiếu thu, VietQR, doanh thu ngày       | 3 tuần        | Chưa       |
+| 5     | Hoa hồng, chấm công, lương    | Quy tắc hoa hồng, vào ca bằng QR, bảng lương          | 4 tuần        | Chưa       |
+| 6     | API cho app và trang đặt lịch | API `/api/v1`, đăng nhập bằng token, tài liệu API     | 2 đến 3 tuần  | Chưa       |
+| 7     | Đặt lịch online               | Trang công khai cho khách tự đặt                      | 3 tuần        | Chưa       |
+| 8     | Thử nghiệm với tiệm thật      | 2 đến 3 tiệm dùng hằng ngày trong 4 tuần              | 4 đến 6 tuần  | Chưa       |
+| 9     | Thương mại hóa (sau MVP)      | Thu phí thuê bao, nhắc lịch, liệu trình, kho, app     | theo phản hồi | Chưa       |
 
-MVP là hết phase 7: tiệm thật dùng được từ đặt lịch đến tính lương.
+MVP là hết phase 8: tiệm thật dùng được từ đặt lịch đến tính lương.
 
 ## Tiêu chí chung cho mọi phase
 
@@ -39,7 +40,7 @@ Một phase chỉ "xong" khi có đủ:
 
 **Mục tiêu:** có một bản chạy trên mạng, giao diện tiếng Việt, ai làm gì đều có vết, để cho tiệm xem thử.
 
-**Tình trạng:** output 1, 2, 3, 5 làm trong nhánh `feature/phase-1`. Output 4 chờ Bee thuê VPS, tên miền và dịch vụ email theo `docs/deploy.md` phần 1.
+**Tình trạng:** output 1, 2, 3, 5 đã merge (PR #4). Output 4 chờ Bee thuê VPS, tên miền và dịch vụ email theo `docs/deploy.md` phần 1.
 
 **Output:**
 
@@ -127,13 +128,33 @@ Một phase chỉ "xong" khi có đủ:
 - Với dữ liệu mẫu một tháng, bảng lương khớp bảng tính tay do Bee hoặc tiệm thử cung cấp.
 - Kỹ thuật viên chỉ thấy số của mình; quản lý không sửa được kỳ lương đã chốt.
 
-## Phase 6: Đặt lịch online
+## Phase 6: API cho app và trang đặt lịch
+
+**Mục tiêu:** có một lớp API chuẩn, gọi lại đúng Service đang có, để trang đặt lịch công khai ở phase 7 và app di động sau này dùng chung, không viết lại luật nghiệp vụ. Web hiện tại vẫn chạy như cũ.
+
+**Output:**
+
+1. `routes/api.php` với tiền tố `/api/v1`, trả JSON, lỗi theo một khuôn chung (mã lỗi, thông báo tiếng Việt theo ngôn ngữ của người gọi, lỗi từng trường khi validation sai). Mỗi module khai báo route API trong `modules/{Name}/routes/api.php`, tắt module thì API của nó trả 404 như web.
+2. Đăng nhập bằng token với Laravel Sanctum (cần Bee đồng ý cài, theo `Q22`): đăng nhập bằng email và mật khẩu để lấy token, đăng xuất thu hồi token, xem và thu hồi các thiết bị đang đăng nhập ở Settings. Tài khoản bật xác thực hai lớp phải nhập mã khi lấy token. Giới hạn số lần đăng nhập sai.
+3. API controller và API Resource cho các module đã có (tiệm hiện tại, chi nhánh, dịch vụ, nhân viên, ca làm, khách hàng, lịch hẹn, phiếu thu, hoa hồng của tôi): controller mỏng gọi lại Service và Repository; quyền kiểm tra bằng đúng Policy của web; mọi truy vấn lọc theo tiệm của token.
+4. Endpoint công khai không cần đăng nhập cho trang đặt lịch: thông tin tiệm và chi nhánh, dịch vụ cho đặt online, giờ trống theo `Availability`; có giới hạn tần suất theo IP.
+5. Tài liệu API sinh từ code (OpenAPI), xem được ở `/docs/api` trên staging; ví dụ gọi bằng `curl` cho đăng nhập và tạo lịch hẹn trong `docs/api.md`.
+6. Luật cho module mới từ phase này: tính năng nào có trên web thì có endpoint API tương ứng, ghi trong `AGENTS.md` và skill `new-module`.
+
+**Tiêu chí xong:**
+
+- Từ `curl` hoặc Postman: lấy token bằng tài khoản lễ tân mẫu, xem lịch hôm nay, tạo một lịch hẹn, đổi trạng thái sang "khách đã đến"; lịch đó hiện ngay trên web.
+- Test cho mỗi endpoint: không có token thì 401, không có quyền thì 403, tiệm khác thì 404, module tắt thì 404; token đã thu hồi không dùng được nữa.
+- Kết quả API và web giống nhau cho cùng một thao tác (test gọi cùng Service, so dữ liệu lưu).
+- Không có luật nghiệp vụ nào chỉ nằm trong API controller.
+
+## Phase 7: Đặt lịch online
 
 **Mục tiêu:** khách tự đặt qua link gắn trên Facebook, Zalo.
 
 **Output:**
 
-1. Trang công khai theo tiệm và chi nhánh: chọn dịch vụ, chọn nhân viên hoặc "ai cũng được", chọn giờ trống (từ `Availability` trừ lịch đã có), nhập tên và số điện thoại. Xác minh và đặt cọc theo `Q17`.
+1. Trang công khai theo tiệm và chi nhánh: chọn dịch vụ, chọn nhân viên hoặc "ai cũng được", chọn giờ trống (từ `Availability` trừ lịch đã có), nhập tên và số điện thoại. Xác minh và đặt cọc theo `Q17`. Trang chỉ gọi API công khai của phase 6, không có đường riêng vào database.
 2. Lịch đặt online vào trạng thái "chờ xác nhận" hoặc "đã xác nhận" tùy cài đặt tiệm; lễ tân được báo trong app.
 3. Cài đặt: bật hoặc tắt, dịch vụ nào cho đặt online, đặt trước tối đa bao nhiêu ngày, hủy trước bao lâu.
 4. Chống spam: giới hạn số lần đặt theo số điện thoại và IP.
@@ -144,7 +165,7 @@ Một phase chỉ "xong" khi có đủ:
 - Giờ đã có người đặt (kể cả từ quầy) không hiện ra cho khách online.
 - Trang chạy nhanh trên mạng 4G (điểm Lighthouse hiệu năng từ 80 trên mobile).
 
-## Phase 7: Thử nghiệm với tiệm thật
+## Phase 8: Thử nghiệm với tiệm thật
 
 **Mục tiêu:** chứng minh tiệm dùng hằng ngày được và chịu trả tiền.
 
@@ -162,12 +183,13 @@ Một phase chỉ "xong" khi có đủ:
 - Không mất dữ liệu, không lỗi làm dừng việc của tiệm quá 1 giờ.
 - Ít nhất một tiệm đồng ý trả phí theo giá dự kiến.
 
-## Phase 8: Thương mại hóa (sau MVP)
+## Phase 9: Thương mại hóa (sau MVP)
 
-Chọn theo phản hồi phase 7, mỗi mục làm thành một phase nhỏ có output riêng:
+Chọn theo phản hồi phase 8, mỗi mục làm thành một phase nhỏ có output riêng:
 
 - Thu phí thuê bao theo chi nhánh, dùng thử, khóa tiệm hết hạn (`Q19`).
 - Nhắc lịch qua Zalo, SMS hoặc email (`Q18`).
 - Liệu trình nhiều buổi, thẻ trả trước.
 - Kho mỹ phẩm và bán sản phẩm tại quầy.
-- Zalo Mini App cho khách đặt lịch.
+- App di động cho nhân viên tiệm hoặc cho khách (`Q21`), dùng API của phase 6.
+- Zalo Mini App cho khách đặt lịch, dùng API của phase 6.

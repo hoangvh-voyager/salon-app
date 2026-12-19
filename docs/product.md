@@ -41,8 +41,9 @@ Tài khoản có role tiệm thuộc đúng một tiệm qua `salon_user`. Chủ
 | Thanh toán tại quầy                  | Chốt dịch vụ, phiếu thu, VietQR, in hóa đơn khổ nhỏ     | Phase 4  |
 | Hoa hồng và lương                    | Hoa hồng % hoặc cố định, lương cứng, thưởng, bảng lương | Phase 5  |
 | Chấm công                            | Vào ca, ra ca bằng QR tại tiệm                          | Phase 5  |
-| Trang đặt lịch công khai             | Link cho khách tự đặt, gắn lên Facebook, Zalo           | Phase 6  |
-| Nhắc lịch, liệu trình, kho, thuê bao | Email/Zalo, gói nhiều buổi, mỹ phẩm, gói tháng cho tiệm | Phase 8  |
+| API                                  | `/api/v1` cho trang đặt lịch và app, đăng nhập token    | Phase 6  |
+| Trang đặt lịch công khai             | Link cho khách tự đặt, gắn lên Facebook, Zalo           | Phase 7  |
+| Nhắc lịch, liệu trình, kho, thuê bao | Email/Zalo, gói nhiều buổi, mỹ phẩm, gói tháng cho tiệm | Phase 9  |
 
 Thứ tự và ước lượng thời gian của từng phase ở `roadmap.md` (một người làm 15 đến 20 giờ mỗi tuần).
 
