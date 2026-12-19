@@ -1,7 +1,7 @@
 # Dữ liệu mẫu cho toàn bộ project: 3 tiệm và factory
 
 - **Nhánh**: `feature/seeders`
-- **PR**: <link khi đã mở>
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/7
 - **Trạng thái**: chờ review
 
 ## Mục tiêu
