@@ -67,6 +67,57 @@ Mở http://localhost:8000 và đăng nhập:
 
 Đổi tài khoản này trong `.env` (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) trước khi seed, và đổi mật khẩu ngay sau lần đăng nhập đầu trên môi trường thật. Ở môi trường `local`, seeder tạo thêm 24 user mẫu.
 
+### Chạy bằng Docker (Laravel Sail)
+
+Không cần cài PHP, MySQL trên máy, chỉ cần Docker (trên Windows: Docker Desktop, bật WSL integration cho distro đang dùng). `compose.yaml` dựng ba container: app (PHP 8.4), MySQL 8.4, Mailpit.
+
+```bash
+cp .env.example .env
+```
+
+Trong `.env`, đổi database và mail sang container:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
+
+MAIL_MAILER=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+```
+
+Lần đầu chưa có `vendor/` thì cài Composer qua một container tạm:
+
+```bash
+docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/var/www/html" -w /var/www/html \
+    laravelsail/php84-composer:latest composer install --ignore-platform-reqs
+```
+
+Rồi:
+
+```bash
+./vendor/bin/sail up -d                    # build image lần đầu mất vài phút
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run dev              # Vite, giữ cửa sổ này mở
+./vendor/bin/sail artisan queue:work       # cửa sổ khác, nếu cần chạy job
+```
+
+- App: http://localhost:8000 (đổi bằng `APP_PORT` trong `.env`, nhớ đổi cả `APP_URL`).
+- Mailpit (xem email gửi đi): http://localhost:8025.
+- MySQL từ máy ngoài: `127.0.0.1:3306`, user `sail`, mật khẩu `password` (đổi cổng bằng `FORWARD_DB_PORT`).
+- Mọi lệnh trong bảng "Lệnh hay dùng" chạy qua Sail: `sail artisan test --compact`, `sail composer ...`, `sail npm run check`. Đặt alias `alias sail='./vendor/bin/sail'` cho gọn.
+- Dừng: `sail down`. Xóa cả dữ liệu MySQL: `sail down -v`.
+
+Test vẫn chạy trên SQLite in-memory (cấu hình trong `phpunit.xml`), không đụng tới database MySQL của container. CI chạy test trên cả SQLite và MySQL.
+
+### Dữ liệu mẫu và ngôn ngữ
+
 Muốn xem app với dữ liệu thật hơn (1 salon tóc và nail, 2 chi nhánh, 21 dịch vụ, 8 nhân viên, 4 tài khoản theo vai trò, mật khẩu `demo12345`):
 
 ```bash
