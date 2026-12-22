@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\ModuleManager;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -175,7 +176,7 @@ class DemoSeederTest extends TestCase
      * Runs a seeder directly. On production `db:seed` asks for confirmation,
      * which a test can't give, so $this->seed() would not run it at all.
      *
-     * @param  class-string<\Illuminate\Database\Seeder>  $class
+     * @param  class-string<Seeder>  $class
      */
     private function runSeeder(string $class): void
     {
