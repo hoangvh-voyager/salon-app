@@ -1,7 +1,7 @@
 # Giữ dịch vụ ngưng bán khi lưu hồ sơ nhân viên
 
 - **Nhánh**: `fix/staff-keep-paused-services`
-- **PR**: (cập nhật khi mở)
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/21
 - **Issue**: #17
 - **Trạng thái**: chờ review
 
