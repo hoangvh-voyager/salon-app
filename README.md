@@ -136,18 +136,29 @@ Viết test thì dùng factory: `Salon::factory()`, `Branch::factory()`, `Servic
 
 Giao diện mặc định là tiếng Việt; mỗi người đổi sang tiếng Anh ở Settings > Giao diện.
 
-Đưa lên máy chủ thật (cài mới, cập nhật, sao lưu, khôi phục): xem [`docs/deploy.md`](docs/deploy.md).
+### Chạy như bản thật bằng Docker
+
+Sail ở trên là để code. Muốn chạy bản giống production (image build sẵn, hàng đợi, lịch chạy, MySQL, Mailpit) trên một máy có Docker, dùng `docker/compose.yaml`:
+
+```bash
+cp docker/.env.example docker/.env      # điền APP_KEY, mật khẩu
+docker compose -f docker/compose.yaml up -d --build --wait
+docker compose -f docker/compose.yaml exec app php artisan db:seed --force
+```
+
+App ở http://localhost:8080, email ở http://localhost:8026. Cách lấy `APP_KEY`, cập nhật, sao lưu và khôi phục: phần A của [`docs/deploy.md`](docs/deploy.md). Phần B của file đó là cách lên máy chủ thật có tên miền, để sau.
 
 ## Biến môi trường
 
-| Biến                                          | Mặc định                                   | Ý nghĩa                                            |
-| --------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| `ADMIN_REGISTRATION`                          | `false`                                    | Bật trang đăng ký công khai                        |
-| `ADMIN_DEFAULT_ROLE`                          | `user`                                     | Role gán cho người tự đăng ký                      |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Super Admin / admin@example.com / password | Super admin đầu tiên do seeder tạo                 |
-| `MODULES_DISABLED`                            | (trống)                                    | Tắt cứng module cho server này, ví dụ `Roles,Blog` |
-| `APP_LOCALE`                                  | `vi`                                       | Ngôn ngữ mặc định (`vi` hoặc `en`)                 |
-| `APP_DISPLAY_TIMEZONE`                        | `Asia/Ho_Chi_Minh`                         | Múi giờ hiển thị; database luôn lưu UTC            |
+| Biến                                          | Mặc định                                   | Ý nghĩa                                                                  |
+| --------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| `ADMIN_REGISTRATION`                          | `false`                                    | Bật trang đăng ký công khai                                              |
+| `ADMIN_DEFAULT_ROLE`                          | `user`                                     | Role gán cho người tự đăng ký                                            |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Super Admin / admin@example.com / password | Super admin đầu tiên do seeder tạo. Production từ chối mật khẩu mặc định |
+| `ADMIN_DEMO_DATA`                             | `false`                                    | Cho phép DemoSeeder chạy khi `APP_ENV=production` (chỉ staging)          |
+| `MODULES_DISABLED`                            | (trống)                                    | Tắt cứng module cho server này, ví dụ `Roles,Blog`                       |
+| `APP_LOCALE`                                  | `vi`                                       | Ngôn ngữ mặc định (`vi` hoặc `en`)                                       |
+| `APP_DISPLAY_TIMEZONE`                        | `Asia/Ho_Chi_Minh`                         | Múi giờ hiển thị; database luôn lưu UTC                                  |
 
 ## Kiến trúc module
 

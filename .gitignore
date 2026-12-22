@@ -42,3 +42,4 @@ yarn-error.log
 /opencode.jsonc
 /.claude/settings.local.json
 /CLAUDE.local.md
+backups/
