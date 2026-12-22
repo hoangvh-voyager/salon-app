@@ -1,7 +1,7 @@
 # Chặn dữ liệu mẫu và mật khẩu mặc định trên production
 
 - **Nhánh**: `fix/seeders-production-guard`
-- **PR**: (cập nhật khi mở)
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/19
 - **Issue**: #15
 - **Trạng thái**: chờ review
 
