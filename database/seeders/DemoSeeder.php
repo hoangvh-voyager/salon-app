@@ -7,6 +7,7 @@ use App\Modules\ModuleManager;
 use App\Support\Authorization;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 /**
  * Fills the app with made-up salons to show or try out:
@@ -59,6 +60,10 @@ class DemoSeeder extends Seeder
 
     public function run(ModuleManager $modules): void
     {
+        if (app()->isProduction() && ! config('admin.demo_data')) {
+            throw new RuntimeException('DemoSeeder makes accounts with a password everyone knows. On a production server it only runs with ADMIN_DEMO_DATA=true (staging only).');
+        }
+
         $this->call(RolesAndPermissionsSeeder::class);
 
         $admin = User::firstOrCreate(

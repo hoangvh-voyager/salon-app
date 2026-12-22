@@ -9,6 +9,7 @@ use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
+use RuntimeException;
 use Tests\TestCase;
 
 class DemoSeederTest extends TestCase
@@ -128,5 +129,56 @@ class DemoSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(3, DB::table('salons')->count());
+    }
+
+    public function test_the_demo_seeder_refuses_to_run_on_production_unless_allowed()
+    {
+        $this->app['env'] = 'production';
+
+        try {
+            $this->runSeeder(DemoSeeder::class);
+            $this->fail('DemoSeeder should refuse to run on production.');
+        } catch (RuntimeException) {
+            // Expected.
+        }
+
+        $this->assertSame(0, DB::table('salons')->count());
+        $this->assertSame(0, User::query()->where('email', 'like', '%@'.DemoSeeder::EMAIL_DOMAIN)->count());
+
+        config(['admin.demo_data' => true]);
+        $this->runSeeder(DemoSeeder::class);
+
+        $this->assertSame(3, DB::table('salons')->count());
+    }
+
+    public function test_the_database_seeder_refuses_the_default_admin_password_on_production()
+    {
+        $this->app['env'] = 'production';
+        config(['admin.seed.password' => 'password']);
+
+        try {
+            $this->runSeeder(DatabaseSeeder::class);
+            $this->fail('DatabaseSeeder should refuse the default password on production.');
+        } catch (RuntimeException) {
+            // Expected.
+        }
+
+        $this->assertSame(0, User::query()->count());
+
+        config(['admin.seed.password' => 'a-long-and-private-password']);
+        $this->runSeeder(DatabaseSeeder::class);
+
+        $this->assertSame(1, User::query()->count());
+    }
+
+    /**
+     * Runs a seeder directly. On production `db:seed` asks for confirmation,
+     * which a test can't give, so $this->seed() would not run it at all.
+     *
+     * @param  class-string<\Illuminate\Database\Seeder>  $class
+     */
+    private function runSeeder(string $class): void
+    {
+        $this->app->make($class)->setContainer($this->app)->__invoke();
     }
 }
