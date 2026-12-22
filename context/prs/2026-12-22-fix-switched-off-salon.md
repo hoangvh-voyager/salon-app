@@ -1,7 +1,7 @@
 # Tắt tiệm thì không ai làm việc trong tiệm
 
 - **Nhánh**: `fix/switched-off-salon`
-- **PR**: (cập nhật khi mở)
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/20
 - **Issue**: #16
 - **Trạng thái**: chờ review
 
