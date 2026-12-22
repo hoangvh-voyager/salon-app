@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Support\Authorization;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,6 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction() && config('admin.seed.password') === 'password') {
+            throw new RuntimeException('Set ADMIN_PASSWORD in .env before seeding a production server: the default password is public.');
+        }
+
         $this->call(RolesAndPermissionsSeeder::class);
 
         $admin = User::firstOrCreate(
