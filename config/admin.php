@@ -33,6 +33,19 @@ return [
         'password' => env('ADMIN_PASSWORD', 'password'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Demo data on a production server
+    |--------------------------------------------------------------------------
+    |
+    | DemoSeeder makes accounts whose password is written in this public
+    | repo. On a server with APP_ENV=production it refuses to run unless
+    | ADMIN_DEMO_DATA=true, which only a staging server should set.
+    |
+    */
+
+    'demo_data' => (bool) env('ADMIN_DEMO_DATA', false),
+
     'per_page' => 10,
 
 ];
