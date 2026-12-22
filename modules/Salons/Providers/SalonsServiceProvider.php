@@ -3,7 +3,11 @@
 namespace Modules\Salons\Providers;
 
 use App\Modules\ModuleServiceProvider;
+use App\Support\Dashboard\DashboardScope;
+use App\Support\Dashboard\DashboardWidgets;
 use Modules\Salons\Contracts\CurrentSalon;
+use Modules\Salons\Dashboard\SalonDashboardScope;
+use Modules\Salons\Dashboard\SalonsDashboard;
 use Modules\Salons\Models\Branch;
 use Modules\Salons\Models\Salon;
 use Modules\Salons\Policies\BranchPolicy;
@@ -25,6 +29,7 @@ class SalonsServiceProvider extends ModuleServiceProvider
         SalonRepository::class => EloquentSalonRepository::class,
         BranchRepository::class => EloquentBranchRepository::class,
         CurrentSalon::class => SessionCurrentSalon::class,
+        DashboardScope::class => SalonDashboardScope::class,
     ];
 
     /**
@@ -33,5 +38,12 @@ class SalonsServiceProvider extends ModuleServiceProvider
     protected array $policies = [
         Salon::class => SalonPolicy::class,
         Branch::class => BranchPolicy::class,
+    ];
+
+    /**
+     * @var list<class-string<DashboardWidgets>>
+     */
+    protected array $dashboard = [
+        SalonsDashboard::class,
     ];
 }

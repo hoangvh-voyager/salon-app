@@ -3,7 +3,9 @@
 namespace Modules\Catalog\Providers;
 
 use App\Modules\ModuleServiceProvider;
+use App\Support\Dashboard\DashboardWidgets;
 use Modules\Catalog\Contracts\ServiceDirectory;
+use Modules\Catalog\Dashboard\CatalogDashboard;
 use Modules\Catalog\Models\Service;
 use Modules\Catalog\Policies\ServicePolicy;
 use Modules\Catalog\Repositories\Contracts\ServiceRepository;
@@ -19,6 +21,13 @@ class CatalogServiceProvider extends ModuleServiceProvider
     public array $singletons = [
         ServiceRepository::class => EloquentServiceRepository::class,
         ServiceDirectory::class => EloquentServiceRepository::class,
+    ];
+
+    /**
+     * @var list<class-string<DashboardWidgets>>
+     */
+    protected array $dashboard = [
+        CatalogDashboard::class,
     ];
 
     /**

@@ -37,15 +37,15 @@ class SharedPermissionsTest extends TestCase
                 ->where('auth.permissions', Authorization::allPermissions()));
     }
 
-    public function test_dashboard_stats_are_only_for_people_who_can_see_users()
+    public function test_dashboard_account_figures_are_only_for_people_who_can_see_users()
     {
         $this->actingAs($this->member())
             ->get(route('dashboard'))
-            ->assertInertia(fn ($page) => $page->where('stats', null));
+            ->assertInertia(fn ($page) => $page->where('widgets', fn ($widgets) => ! collect($widgets)->contains('key', 'users.total')));
 
         $this->actingAs($this->admin())
             ->get(route('dashboard'))
-            ->assertInertia(fn ($page) => $page->where('stats.users', 2));
+            ->assertInertia(fn ($page) => $page->where('widgets', fn ($widgets) => collect($widgets)->firstWhere('key', 'users.total')['value'] === 2));
     }
 
     public function test_the_seeder_creates_the_first_super_admin()

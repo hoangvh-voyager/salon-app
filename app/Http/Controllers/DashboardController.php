@@ -3,39 +3,44 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Modules\ModuleManager;
-use App\Support\Authorization;
+use App\Support\Dashboard\Dashboard;
+use App\Support\Dashboard\DashboardContext;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Spatie\Permission\Models\Role;
 
+/**
+ * The dashboard draws whatever the modules that are on give it (see
+ * App\Support\Dashboard). It only reads the filters from the query string.
+ */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, ModuleManager $modules): Response
+    public function __invoke(Request $request, Dashboard $dashboard): Response
     {
-        // The user figures belong to the Users module, so they only show
-        // while that module is on.
-        $canSeeUsers = $modules->isEnabled('Users') && $request->user()->can('users.view');
+        /** @var User $user */
+        $user = $request->user();
+
+        $range = (int) $request->query('range', (string) DashboardContext::DEFAULT_RANGE);
+        $range = in_array($range, DashboardContext::RANGES, true) ? $range : DashboardContext::DEFAULT_RANGE;
+
+        $scope = $dashboard->scope();
+        $label = $scope?->label();
+        $branches = $scope !== null && $label !== null ? $scope->branches() : [];
+
+        $branch = filter_var($request->query('branch'), FILTER_VALIDATE_INT);
+        $branch = is_int($branch) && in_array($branch, array_column($branches, 'id'), true) ? $branch : null;
+
+        $context = new DashboardContext($user, $range, $branch, (string) config('app.display_timezone'));
 
         return Inertia::render('dashboard', [
-            'stats' => $canSeeUsers ? [
-                'users' => User::count(),
-                'newThisWeek' => User::where('created_at', '>=', now()->subDays(7))->count(),
-                'unverified' => User::whereNull('email_verified_at')->count(),
-                'roles' => Role::count(),
-            ] : null,
-            'recentUsers' => $canSeeUsers
-                ? User::query()->with('roles:id,name')->latest()->limit(5)->get()
-                    ->map(fn (User $user) => [
-                        'id' => $user->id,
-                        'name' => $user->name,
-                        'email' => $user->email,
-                        'roles' => $user->roles->pluck('name'),
-                        'created_at' => $user->created_at?->toIso8601String(),
-                    ])
-                : [],
-            'roleNames' => Authorization::SYSTEM_ROLES,
+            'scope' => $label === null ? null : ['label' => $label, 'branches' => $branches],
+            'filters' => ['range' => $range, 'branch' => $branch],
+            'ranges' => DashboardContext::RANGES,
+            'widgets' => $dashboard->widgets($context),
+            // The page words its greeting and "5 minutes ago" from these, so the
+            // server render and the browser agree.
+            'now' => now()->toIso8601String(),
+            'timezone' => $context->timezone,
         ]);
     }
 }

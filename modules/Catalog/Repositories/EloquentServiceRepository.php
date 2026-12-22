@@ -3,6 +3,7 @@
 namespace Modules\Catalog\Repositories;
 
 use App\Core\Repositories\EloquentRepository;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Catalog\Contracts\ServiceDirectory;
@@ -98,5 +99,54 @@ class EloquentServiceRepository extends EloquentRepository implements ServiceDir
         }
 
         return $this->query()->whereKey($ids)->where('salon_id', $salonId)->count() === count($ids);
+    }
+
+    public function dashboardCounts(int $salonId, CarbonInterface $since): array
+    {
+        $active = $this->query()->where('salon_id', $salonId)->where('is_active', true)->count();
+        $all = $this->query()->where('salon_id', $salonId)->count();
+
+        return [
+            'active' => $active,
+            'hidden' => $all - $active,
+            'added' => $this->query()->where('salon_id', $salonId)->where('created_at', '>=', $since)->count(),
+        ];
+    }
+
+    public function activeCountByCategory(int $salonId): array
+    {
+        /** @var list<array{category: string|null, count: int}> $rows */
+        $rows = $this->query()
+            ->where('salon_id', $salonId)
+            ->where('is_active', true)
+            ->selectRaw('category, count(*) as aggregate')
+            ->groupBy('category')
+            ->toBase()
+            ->get()
+            // '' and NULL both mean "no category": one row for both.
+            ->groupBy(fn (object $row): string => isset($row->category) ? (string) $row->category : '')
+            ->map(fn ($group, string $category): array => [
+                'category' => $category !== '' ? $category : null,
+                'count' => (int) $group->sum(fn (object $row): int => (int) ($row->aggregate ?? 0)),
+            ])
+            ->sortBy([['count', 'desc'], ['category', 'asc']])
+            ->values()
+            ->all();
+
+        return $rows;
+    }
+
+    public function activePrices(int $salonId): array
+    {
+        /** @var list<int> $prices */
+        $prices = $this->query()
+            ->where('salon_id', $salonId)
+            ->where('is_active', true)
+            ->pluck('price')
+            ->map(fn (mixed $price): int => (int) $price)
+            ->values()
+            ->all();
+
+        return $prices;
     }
 }

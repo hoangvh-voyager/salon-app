@@ -23,11 +23,12 @@ interface CurrentSalon
     public function summary(): ?array;
 
     /**
-     * Branches of the current salon, for select boxes.
+     * Branches of the current salon, for select boxes. With $activeOnly,
+     * paused branches are left out.
      *
      * @return list<array{id: int, name: string}>
      */
-    public function branchOptions(): array;
+    public function branchOptions(bool $activeOnly = false): array;
 
     /**
      * Whether the branch belongs to the current salon.
