@@ -3,6 +3,7 @@
 namespace Modules\Salons\Repositories;
 
 use App\Core\Repositories\EloquentRepository;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Salons\Models\Branch;
@@ -32,11 +33,12 @@ class EloquentBranchRepository extends EloquentRepository implements BranchRepos
             ->withQueryString();
     }
 
-    public function optionsForSalon(int $salonId): array
+    public function optionsForSalon(int $salonId, bool $activeOnly = false): array
     {
         /** @var list<array{id: int, name: string}> $options */
         $options = $this->query()
             ->where('salon_id', $salonId)
+            ->when($activeOnly, fn (Builder $query) => $query->where('is_active', true))
             ->orderBy('name')
             ->get(['id', 'name'])
             ->map(fn (Branch $branch): array => ['id' => $branch->id, 'name' => $branch->name])
@@ -54,5 +56,16 @@ class EloquentBranchRepository extends EloquentRepository implements BranchRepos
     public function countForSalon(int $salonId): int
     {
         return $this->query()->where('salon_id', $salonId)->count();
+    }
+
+    public function dashboardCounts(int $salonId, CarbonInterface $since): array
+    {
+        $active = $this->query()->where('salon_id', $salonId)->where('is_active', true)->count();
+
+        return [
+            'active' => $active,
+            'inactive' => $this->countForSalon($salonId) - $active,
+            'added' => $this->query()->where('salon_id', $salonId)->where('created_at', '>=', $since)->count(),
+        ];
     }
 }

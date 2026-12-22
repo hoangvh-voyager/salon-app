@@ -3,6 +3,8 @@
 namespace Modules\Staff\Providers;
 
 use App\Modules\ModuleServiceProvider;
+use App\Support\Dashboard\DashboardWidgets;
+use Modules\Staff\Dashboard\StaffDashboard;
 use Modules\Staff\Models\StaffMember;
 use Modules\Staff\Policies\StaffMemberPolicy;
 use Modules\Staff\Repositories\Contracts\StaffMemberRepository;
@@ -17,6 +19,13 @@ class StaffServiceProvider extends ModuleServiceProvider
      */
     public array $singletons = [
         StaffMemberRepository::class => EloquentStaffMemberRepository::class,
+    ];
+
+    /**
+     * @var list<class-string<DashboardWidgets>>
+     */
+    protected array $dashboard = [
+        StaffDashboard::class,
     ];
 
     /**

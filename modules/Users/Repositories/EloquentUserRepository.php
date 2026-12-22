@@ -4,8 +4,10 @@ namespace Modules\Users\Repositories;
 
 use App\Core\Repositories\EloquentRepository;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Modules\Users\Repositories\Contracts\UserRepository;
 
 /**
@@ -36,5 +38,36 @@ class EloquentUserRepository extends EloquentRepository implements UserRepositor
     public function countWithRole(string $role): int
     {
         return $this->query()->role($role)->count();
+    }
+
+    public function dashboardCounts(CarbonInterface $since): array
+    {
+        return [
+            'total' => $this->query()->count(),
+            'unverified' => $this->query()->whereNull('email_verified_at')->count(),
+            'added' => $this->query()->where('created_at', '>=', $since)->count(),
+        ];
+    }
+
+    public function newest(int $limit): array
+    {
+        return array_values($this->query()->with('roles:id,name')->latest()->latest('id')->limit($limit)->get()->all());
+    }
+
+    public function countPerRole(): array
+    {
+        /** @var array<string, int> $counts */
+        $counts = DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->where('model_has_roles.model_type', (new User)->getMorphClass())
+            ->selectRaw('roles.name as name, count(*) as aggregate')
+            ->groupBy('roles.name')
+            ->orderByDesc('aggregate')
+            ->orderBy('roles.name')
+            ->get()
+            ->mapWithKeys(fn (object $row): array => [(string) ($row->name ?? '') => (int) ($row->aggregate ?? 0)])
+            ->all();
+
+        return $counts;
     }
 }

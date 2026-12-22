@@ -5,6 +5,7 @@ namespace Modules\Salons\Repositories;
 use App\Core\Repositories\EloquentRepository;
 use App\Models\User;
 use App\Support\Authorization;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -115,5 +116,39 @@ class EloquentSalonRepository extends EloquentRepository implements SalonReposit
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+    }
+
+    public function memberCounts(int $salonId, CarbonInterface $since): array
+    {
+        $members = DB::table('salon_user')->where('salon_id', $salonId);
+
+        return [
+            'total' => (clone $members)->count(),
+            'added' => (clone $members)->where('created_at', '>=', $since)->count(),
+        ];
+    }
+
+    public function platformOverview(): array
+    {
+        /** @var list<array{name: string, branches: int, members: int}> $rows */
+        $rows = $this->query()
+            ->withCount(['branches', 'members'])
+            ->orderByDesc('members_count')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Salon $salon): array => [
+                'name' => $salon->name,
+                'branches' => (int) $salon->getAttribute('branches_count'),
+                'members' => (int) $salon->getAttribute('members_count'),
+            ])
+            ->values()
+            ->all();
+
+        return $rows;
+    }
+
+    public function countAddedSince(CarbonInterface $since): int
+    {
+        return $this->query()->where('created_at', '>=', $since)->count();
     }
 }

@@ -76,14 +76,14 @@
 /*
  * Design tokens.
  * The interface stays almost neutral (warm greys, a warm near-black ink).
- * One accent, a deep teal, drives the primary button, links and focus.
+ * One accent, a herbal green, drives the primary button, links, focus and charts.
  * Change --brand-* to rebrand a project; everything else follows.
  */
 :root {
-    --brand: oklch(0.5 0.095 178);
-    --brand-strong: oklch(0.44 0.09 178);
-    --brand-soft: oklch(0.95 0.025 178);
-    --brand-ink: oklch(0.99 0.004 178);
+    --brand: oklch(0.47 0.1 155);
+    --brand-strong: oklch(0.4 0.09 155);
+    --brand-soft: oklch(0.95 0.03 155);
+    --brand-ink: oklch(0.99 0.004 155);
 
     --background: oklch(0.985 0.003 85);
     --foreground: oklch(0.21 0.012 70);
@@ -105,7 +105,7 @@
     --border: oklch(0.9 0.006 85);
     --input: oklch(0.86 0.008 85);
     --ring: var(--brand);
-    --chart-1: oklch(0.5 0.095 178);
+    --chart-1: var(--brand);
     --chart-2: oklch(0.65 0.12 70);
     --chart-3: oklch(0.55 0.1 240);
     --chart-4: oklch(0.6 0.15 25);
@@ -125,10 +125,10 @@
 }
 
 .dark {
-    --brand: oklch(0.74 0.11 178);
-    --brand-strong: oklch(0.8 0.1 178);
-    --brand-soft: oklch(0.3 0.04 178);
-    --brand-ink: oklch(0.18 0.03 178);
+    --brand: oklch(0.7 0.12 155);
+    --brand-strong: oklch(0.78 0.1 155);
+    --brand-soft: oklch(0.3 0.05 155);
+    --brand-ink: oklch(0.18 0.03 155);
 
     --background: oklch(0.17 0.006 70);
     --foreground: oklch(0.95 0.005 85);
@@ -150,7 +150,7 @@
     --border: oklch(0.29 0.008 70);
     --input: oklch(0.33 0.008 70);
     --ring: var(--brand);
-    --chart-1: oklch(0.74 0.11 178);
+    --chart-1: var(--brand);
     --chart-2: oklch(0.78 0.12 75);
     --chart-3: oklch(0.7 0.1 240);
     --chart-4: oklch(0.7 0.15 25);

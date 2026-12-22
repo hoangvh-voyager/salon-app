@@ -2,6 +2,7 @@
 
 namespace Modules\Audit\Repositories\Contracts;
 
+use Carbon\CarbonInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Audit\Models\AuditLog;
 
@@ -21,4 +22,18 @@ interface AuditLogRepository
      * @return list<array{id: int, name: string}>
      */
     public function actorsForSalon(int $salonId): array;
+
+    /**
+     * The newest entries of the salon.
+     *
+     * @return list<AuditLog>
+     */
+    public function latestForSalon(int $salonId, int $limit): array;
+
+    /**
+     * When each entry since the given time was made (UTC), for daily counts.
+     *
+     * @return list<CarbonInterface>
+     */
+    public function timesSince(int $salonId, CarbonInterface $since): array;
 }

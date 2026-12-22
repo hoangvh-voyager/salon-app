@@ -4,6 +4,7 @@ namespace Modules\Salons\Repositories\Contracts;
 
 use App\Core\Repositories\Contracts\Repository;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Salons\Models\Salon;
 
@@ -55,4 +56,24 @@ interface SalonRepository extends Repository
     public function countMembersWithRole(int $salonId, string $role): int;
 
     public function addMember(int $salonId, int $userId): void;
+
+    /**
+     * Accounts of the salon, and how many joined since the given time.
+     *
+     * @return array{total: int, added: int}
+     */
+    public function memberCounts(int $salonId, CarbonInterface $since): array;
+
+    /**
+     * Every salon with its branch and account counts, most accounts first,
+     * for the platform dashboard.
+     *
+     * @return list<array{name: string, branches: int, members: int}>
+     */
+    public function platformOverview(): array;
+
+    /**
+     * Salons added since the given time.
+     */
+    public function countAddedSince(CarbonInterface $since): int;
 }

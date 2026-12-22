@@ -3,7 +3,9 @@
 namespace Modules\Audit\Providers;
 
 use App\Modules\ModuleServiceProvider;
+use App\Support\Dashboard\DashboardWidgets;
 use Illuminate\Support\Facades\Event;
+use Modules\Audit\Dashboard\AuditDashboard;
 use Modules\Audit\Repositories\Contracts\AuditLogRepository;
 use Modules\Audit\Repositories\EloquentAuditLogRepository;
 use Modules\Audit\Services\AuditRecorder;
@@ -17,6 +19,13 @@ class AuditServiceProvider extends ModuleServiceProvider
      */
     public array $singletons = [
         AuditLogRepository::class => EloquentAuditLogRepository::class,
+    ];
+
+    /**
+     * @var list<class-string<DashboardWidgets>>
+     */
+    protected array $dashboard = [
+        AuditDashboard::class,
     ];
 
     public function boot(): void

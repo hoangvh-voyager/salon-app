@@ -67,11 +67,11 @@ class SessionCurrentSalon implements CurrentSalon
         return $salon instanceof Salon ? ['id' => $salon->id, 'name' => $salon->name] : null;
     }
 
-    public function branchOptions(): array
+    public function branchOptions(bool $activeOnly = false): array
     {
         $id = $this->id();
 
-        return $id === null ? [] : $this->branches->optionsForSalon($id);
+        return $id === null ? [] : $this->branches->optionsForSalon($id, $activeOnly);
     }
 
     public function hasBranch(int $branchId): bool

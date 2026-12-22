@@ -7,6 +7,7 @@ use App\Modules\Console\EnableModuleCommand;
 use App\Modules\Console\ListModulesCommand;
 use App\Modules\Console\MakeModuleCommand;
 use App\Modules\Http\Middleware\EnsureModuleIsEnabled;
+use App\Support\Dashboard\Dashboard;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,8 @@ class ModulesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(Dashboard::class);
+
         $this->app->singleton(ModuleManager::class, fn ($app) => new ModuleManager(
             $app->make(Filesystem::class),
             (string) $app['config']->get('modules.path'),
