@@ -129,6 +129,34 @@ class StaffManagementTest extends TestCase
         );
     }
 
+    public function test_saving_a_person_keeps_services_that_are_off_sale()
+    {
+        $haircut = $this->service($this->salonId, 'Haircut');
+        $facial = $this->service($this->salonId, 'Facial');
+        DB::table('services')->where('id', $facial)->update(['is_active' => false]);
+
+        $member = $this->staffMember($this->salonId, 'Nguyen Thi Lan', $this->branchId);
+        DB::table('staff_member_service')->insert([
+            ['staff_member_id' => $member->id, 'service_id' => $haircut],
+            ['staff_member_id' => $member->id, 'service_id' => $facial],
+        ]);
+
+        // The form only lists services on sale, so it sends the haircut alone.
+        $this->actingAs($this->owner)
+            ->put(route('admin.staff.update', $member), [
+                'name' => 'Nguyen Thi Lan',
+                'position' => StaffMember::TECHNICIAN,
+                'is_active' => '1',
+                'services' => [$haircut],
+            ])
+            ->assertRedirect(route('admin.staff.index'));
+
+        $this->assertEqualsCanonicalizing(
+            [$haircut, $facial],
+            DB::table('staff_member_service')->where('staff_member_id', $member->id)->pluck('service_id')->map(fn ($id) => (int) $id)->all(),
+        );
+    }
+
     public function test_staff_cannot_touch_another_salons_people()
     {
         $other = $this->staffMember($this->insert('salons', ['name' => 'Mai Nails', 'is_active' => true]), 'Someone else', null);
