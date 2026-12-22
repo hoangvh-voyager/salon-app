@@ -38,6 +38,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libicu72 \
     && rm -rf /var/lib/apt/lists/* \
     && a2enmod rewrite headers \
+    && echo 'ServerName localhost' > /etc/apache2/conf-available/servername.conf \
+    && a2enconf servername \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
