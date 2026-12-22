@@ -176,6 +176,36 @@ class SalonManagementTest extends TestCase
             ->assertSessionMissing(SessionCurrentSalon::SESSION_KEY);
     }
 
+    public function test_nobody_works_in_a_salon_after_it_is_switched_off()
+    {
+        $salon = Salon::create(['name' => 'Lotus Spa', 'is_active' => true]);
+        $owner = $this->memberOf($salon);
+        $superAdmin = $this->superAdmin();
+
+        $this->actingAs($superAdmin)->post(route('admin.salons.select', $salon));
+
+        $salon->update(['is_active' => false]);
+
+        $this->actingAs($owner)
+            ->get(route('admin.branches.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('salon', null)->where('branches', null));
+
+        $this->actingAs($owner)
+            ->post(route('admin.branches.store'), ['name' => 'Second branch'])
+            ->assertNotFound();
+
+        $this->actingAs($superAdmin)
+            ->get(route('admin.branches.index'))
+            ->assertInertia(fn ($page) => $page->where('salon', null));
+
+        $salon->update(['is_active' => true]);
+
+        $this->actingAs($owner)
+            ->get(route('admin.branches.index'))
+            ->assertInertia(fn ($page) => $page->where('salon.name', 'Lotus Spa'));
+    }
+
     public function test_salon_staff_cannot_switch_salons()
     {
         $own = Salon::create(['name' => 'Lotus Spa', 'is_active' => true]);
