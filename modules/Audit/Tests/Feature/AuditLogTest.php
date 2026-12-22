@@ -167,6 +167,32 @@ class AuditLogTest extends TestCase
             ->count());
     }
 
+    public function test_adding_a_team_member_is_logged_in_their_salon()
+    {
+        $this->actingAs($this->owner)
+            ->post(route('admin.team.store'), [
+                'name' => 'New receptionist',
+                'email' => 'new.receptionist@example.com',
+                'password' => 'secret-password-123',
+                'password_confirmation' => 'secret-password-123',
+                'role' => 'receptionist',
+            ])
+            ->assertRedirect(route('admin.team.index'));
+
+        $member = User::query()->where('email', 'new.receptionist@example.com')->firstOrFail();
+
+        $this->assertSame(1, AuditLog::query()
+            ->where('salon_id', $this->salonId)
+            ->where('event', 'created')
+            ->where('subject_type', 'User')
+            ->where('subject_id', $member->id)
+            ->count());
+        $this->assertSame(0, AuditLog::query()
+            ->whereNull('salon_id')
+            ->where('subject_id', $member->id)
+            ->count());
+    }
+
     public function test_removing_a_team_member_is_logged_in_their_salon()
     {
         $member = $this->staffOf($this->salonId, 'receptionist');

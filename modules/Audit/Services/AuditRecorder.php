@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Modules\Audit\Models\AuditLog;
 use Modules\Salons\Contracts\CurrentSalon;
 use WeakMap;
@@ -87,14 +88,17 @@ class AuditRecorder
             return;
         }
 
-        $salonId = $event === 'deleted' && self::$deleting !== null && self::$deleting->offsetExists($model)
-            ? self::$deleting[$model]
-            : $this->salonOf($model);
+        // A deleted row's salon was read before the row went away. For the
+        // other events the salon is read once the surrounding transaction
+        // commits: an account added to a team is created first and joins
+        // the salon a moment later, inside the same transaction.
+        $deletedFrom = $event === 'deleted' && self::$deleting !== null && self::$deleting->offsetExists($model)
+            ? [self::$deleting[$model]]
+            : null;
 
         $id = $model->getKey();
 
-        AuditLog::create([
-            'salon_id' => $salonId,
+        $entry = [
             'user_id' => $user->getAuthIdentifier(),
             'user_name' => $user->name,
             'event' => $event,
@@ -104,7 +108,14 @@ class AuditRecorder
             'old_values' => $old,
             'new_values' => $new,
             'ip_address' => $this->request->ip(),
-        ]);
+        ];
+
+        DB::afterCommit(function () use ($entry, $deletedFrom, $model): void {
+            AuditLog::create([
+                'salon_id' => $deletedFrom !== null ? $deletedFrom[0] : $this->salonOf($model),
+                ...$entry,
+            ]);
+        });
     }
 
     /**
