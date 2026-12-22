@@ -215,11 +215,12 @@ php artisan optimize
 sudo chown -R $USER:www-data storage bootstrap/cache && sudo chmod -R 775 storage bootstrap/cache
 ```
 
-Đăng nhập bằng `ADMIN_EMAIL` rồi đổi mật khẩu ngay. Sau đó xóa `ADMIN_PASSWORD` khỏi `.env`.
+`db:seed` từ chối chạy trên production nếu `ADMIN_PASSWORD` còn là `password`. Đăng nhập bằng `ADMIN_EMAIL` rồi đổi mật khẩu ngay. Sau đó xóa `ADMIN_PASSWORD` khỏi `.env`.
 
-Chỉ trên staging, muốn có dữ liệu để xem thử:
+Chỉ trên staging, muốn có dữ liệu để xem thử: thêm `ADMIN_DEMO_DATA=true` vào `.env` (không có dòng này thì DemoSeeder từ chối chạy khi `APP_ENV=production`), rồi chạy:
 
 ```bash
+php artisan config:clear
 php artisan db:seed --class=DemoSeeder --force
 ```
 
