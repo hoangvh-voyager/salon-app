@@ -1,10 +1,99 @@
 # Triển khai
 
-Cách đưa Salon App lên một máy chủ thật: thuê máy chủ, cài mới, cập nhật, sao lưu và khôi phục. Viết cho một VPS Ubuntu 24.04 tự cài (theo `Q4` trong `qa.md`). Nếu dùng Laravel Forge thì Forge làm thay phần 3 đến 6; các lệnh ở phần 7 trở đi vẫn giữ nguyên.
+Hai cách chạy Salon App ngoài máy dev:
 
-Phần 1 và 2 là việc của chủ dự án: thuê, mua và tạo tài khoản đều tốn tiền hoặc cần đồng ý điều khoản, nên AI agent chỉ hướng dẫn, không tự làm.
+- **Phần A, Docker (cách đang dùng):** một lệnh dựng đủ web, hàng đợi, lịch chạy, MySQL và Mailpit trên bất kỳ máy nào có Docker. Email không gửi ra ngoài mà hiện trong Mailpit. Chưa cần thuê máy chủ, tên miền hay dịch vụ email.
+- **Phần B, máy chủ thật có tên miền (để sau):** VPS, tên miền, HTTPS, dịch vụ email và sao lưu ra ngoài. Hoãn đến trước phase 8 (thử nghiệm với tiệm thật) theo `docs/roadmap.md`. Lúc đó có thể chạy chính image Docker của phần A trên VPS, hoặc cài thẳng như phần B.
 
-## 1. Chuẩn bị (chủ dự án làm)
+Môi trường dev vẫn là Laravel Sail (`compose.yaml` ở gốc repo, xem README). Phần A dùng `docker/compose.yaml`, image build sẵn code và giao diện, không mount mã nguồn, giống cách chạy thật.
+
+## Phần A: Chạy bằng Docker
+
+### A1. Cần có
+
+Docker Engine 24+ với Docker Compose v2 (trên Windows: Docker Desktop, bật WSL integration). Máy 2 GB RAM trở lên. Cổng 8080 (app) và 8026 (Mailpit) còn trống; đổi bằng `APP_PORT`, `MAILPIT_PORT` nếu cần.
+
+### A2. Cấu hình
+
+```bash
+cp docker/.env.example docker/.env
+docker compose -f docker/compose.yaml build
+docker compose -f docker/compose.yaml run --rm --no-deps app php artisan key:generate --show
+```
+
+Dán khóa vừa in (dạng `base64:...`) vào `APP_KEY` trong `docker/.env`. Đổi `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`. `docker/.env` không được commit và không gửi qua chat.
+
+### A3. Chạy lần đầu
+
+```bash
+docker compose -f docker/compose.yaml up -d --wait
+docker compose -f docker/compose.yaml exec app php artisan db:seed --force
+```
+
+`up` dựng 5 container: `app` (Apache + PHP 8.4, tự chạy migration khi khởi động), `queue` (`queue:work`), `scheduler` (`schedule:work`), `mysql` (MySQL 8.4) và `mailpit`. Lệnh thứ hai tạo role, quyền và super admin từ `ADMIN_*`.
+
+- App: http://localhost:8080. Đăng nhập bằng `ADMIN_EMAIL` rồi đổi mật khẩu, sau đó xóa `ADMIN_PASSWORD` khỏi `docker/.env`.
+- Email (quên mật khẩu, mời nhân viên): http://localhost:8026.
+- Dữ liệu mẫu để xem thử: `docker compose -f docker/compose.yaml exec app php artisan db:seed --class=DemoSeeder --force` (tài khoản ở phần B6). `docker/.env.example` để sẵn `ADMIN_DEMO_DATA=true` vì bản Docker đang là bản thử; đổi thành `false` trước khi tiệm thật dùng.
+
+Muốn gõ ngắn hơn: `alias dc='docker compose -f docker/compose.yaml'`, rồi `dc up -d`, `dc logs -f app`.
+
+### A4. Cập nhật lên phiên bản mới
+
+```bash
+git pull origin main
+sh docker/backup.sh                                   # sao lưu trước khi có migration
+docker compose -f docker/compose.yaml up -d --build --wait
+docker compose -f docker/compose.yaml exec app php artisan db:seed --class=RolesAndPermissionsSeeder --force
+```
+
+Container `app` mới tự chạy migration và làm mới cache khi khởi động. Container `queue` khởi động lại cùng lúc nên chạy code mới.
+
+### A5. Sao lưu và khôi phục
+
+```bash
+sh docker/backup.sh
+```
+
+Tạo `backups/salon-YYYY-MM-DD.sql.gz` (thư mục `backups/` không commit) và xóa bản cũ hơn 14 ngày. Chạy hằng ngày bằng cron của máy chủ Docker (`crontab -e`), thay đường dẫn cho đúng:
+
+```cron
+0 2 * * * cd /duong-dan/salon-app && sh docker/backup.sh >> backups/backup.log 2>&1
+```
+
+Bản sao lưu nằm cùng máy với database: nên chép thêm sang nơi khác (ổ ngoài, Google Drive) cho tới khi có lưu trữ ngoài ở phần B.
+
+Khôi phục (ví dụ bản ngày 17/12):
+
+```bash
+docker compose -f docker/compose.yaml stop app queue scheduler
+gunzip -c backups/salon-2026-12-17.sql.gz | docker compose -f docker/compose.yaml exec -T mysql \
+    sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
+docker compose -f docker/compose.yaml start app queue scheduler
+```
+
+Bản sao lưu có lệnh xóa và tạo lại từng bảng, nên nạp đè lên database đang có. Kiểm tra: đăng nhập bằng chủ tiệm, mở Dịch vụ, Nhân viên, Nhật ký hoạt động, thấy dữ liệu của ngày sao lưu. Ghi lần thử vào bảng ở phần B9.
+
+### A6. Dừng, xóa, xem log
+
+| Việc                                    | Lệnh                                                             |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| Xem log app, hàng đợi                   | `docker compose -f docker/compose.yaml logs -f app queue`        |
+| Chạy lệnh artisan                       | `docker compose -f docker/compose.yaml exec app php artisan ...` |
+| Dừng (giữ dữ liệu)                      | `docker compose -f docker/compose.yaml down`                     |
+| Xóa hết, kể cả database và file tải lên | `docker compose -f docker/compose.yaml down -v` (sao lưu trước)  |
+
+### A7. Khi cần cho người khác mở
+
+App chạy HTTP ở cổng 8080, chưa có HTTPS. Trong mạng nội bộ, người khác mở `http://<IP-máy-chạy-Docker>:8080` (đổi `APP_URL` cho khớp). Passkey chỉ chạy trên `localhost` hoặc HTTPS. Mở ra Internet có HTTPS và tên miền là việc của phần B. Cũng có thể đặt app sau một dịch vụ đường hầm có HTTPS; app đã tin header `X-Forwarded-Proto` của proxy.
+
+## Phần B: Máy chủ thật có tên miền (để sau)
+
+Cách đưa Salon App lên một VPS thật: thuê máy chủ, cài mới, cập nhật, sao lưu và khôi phục. Viết cho một VPS Ubuntu 24.04 tự cài (theo `Q4` trong `qa.md`). Nếu dùng Laravel Forge thì Forge làm thay phần B3 đến B6; các lệnh ở phần B7 trở đi vẫn giữ nguyên. Nếu chạy image Docker của phần A trên VPS thì bỏ qua B3 đến B7, giữ B1 (thuê, mua), HTTPS và sao lưu ra ngoài.
+
+Phần B1 và B2 là việc của chủ dự án: thuê, mua và tạo tài khoản đều tốn tiền hoặc cần đồng ý điều khoản, nên AI agent chỉ hướng dẫn, không tự làm.
+
+### B1. Chuẩn bị (chủ dự án làm)
 
 | Cần có                   | Gợi ý                                                                                        | Dùng để                             |
 | ------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------- |
@@ -17,11 +106,11 @@ Khi thuê VPS: chọn đăng nhập bằng SSH key thay vì mật khẩu, bật 
 
 Ghi lại, không gửi qua chat: IP VPS, thông tin SMTP (host, cổng, user, mật khẩu), khóa truy cập bucket. Các giá trị này chỉ đi vào file `.env` trên máy chủ.
 
-## 2. Thông tin cần đưa cho người cài
+### B2. Thông tin cần đưa cho người cài
 
-Chỉ cần: IP VPS, tên miền phụ đã trỏ về IP, và quyền SSH bằng key. Mật khẩu SMTP và khóa bucket do chủ dự án tự điền vào `.env` ở bước 5.
+Chỉ cần: IP VPS, tên miền phụ đã trỏ về IP, và quyền SSH bằng key. Mật khẩu SMTP và khóa bucket do chủ dự án tự điền vào `.env` ở bước B5.
 
-## 3. Cài phần mềm trên VPS
+### B3. Cài phần mềm trên VPS
 
 Đăng nhập bằng user có `sudo` (không dùng `root` hằng ngày):
 
@@ -44,7 +133,7 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt in
 sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable
 ```
 
-Tạo database và user riêng cho app (đặt mật khẩu mạnh, ghi vào `.env` ở bước 5):
+Tạo database và user riêng cho app (đặt mật khẩu mạnh, ghi vào `.env` ở bước B5):
 
 ```bash
 sudo mysql -e "CREATE DATABASE salon CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
@@ -52,7 +141,7 @@ sudo mysql -e "CREATE USER 'salon'@'localhost' IDENTIFIED BY 'MAT_KHAU_MANH';"
 sudo mysql -e "GRANT ALL PRIVILEGES ON salon.* TO 'salon'@'localhost'; FLUSH PRIVILEGES;"
 ```
 
-## 4. Lấy mã nguồn
+### B4. Lấy mã nguồn
 
 ```bash
 sudo mkdir -p /var/www/salon && sudo chown $USER:www-data /var/www/salon
@@ -60,7 +149,7 @@ git clone https://github.com/hoangvh-voyager/salon-app.git /var/www/salon
 cd /var/www/salon
 ```
 
-## 5. File `.env`
+### B5. File `.env`
 
 ```bash
 cp .env.example .env
@@ -113,7 +202,7 @@ Ghi chú:
 - Muốn tắt một module chỉ trên máy chủ này: `MODULES_DISABLED=Audit` (nhiều module cách nhau dấu phẩy).
 - Không commit `.env`, không gửi nội dung của nó qua chat hay email.
 
-## 6. Cài mới
+### B6. Cài mới
 
 ```bash
 cd /var/www/salon
@@ -151,7 +240,7 @@ Các vai trò khác của Mai Nails và Lotus Spa theo cùng mẫu, ví dụ `le
 
 Chạy lại không tạo trùng. Không chạy DemoSeeder trên production có khách thật, vì mật khẩu mẫu ai cũng biết.
 
-### Nginx
+#### Nginx
 
 `/etc/nginx/sites-available/salon`:
 
@@ -191,7 +280,7 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d staging.ten-mien-cua-ban.vn
 ```
 
-### Hàng đợi và lịch chạy
+#### Hàng đợi và lịch chạy
 
 `/etc/supervisor/conf.d/salon-worker.conf`:
 
@@ -215,7 +304,7 @@ Lịch chạy của Laravel (thêm bằng `sudo crontab -u www-data -e`):
 * * * * * cd /var/www/salon && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-## 7. Cập nhật lên phiên bản mới
+### B7. Cập nhật lên phiên bản mới
 
 ```bash
 cd /var/www/salon
@@ -230,9 +319,9 @@ php artisan queue:restart
 php artisan up
 ```
 
-Luôn sao lưu database (phần 8) trước khi cập nhật có migration.
+Luôn sao lưu database (phần B8) trước khi cập nhật có migration.
 
-### Chạy lại seeder role
+#### Chạy lại seeder role
 
 `RolesAndPermissionsSeeder` tạo permission của mọi module đang bật và đặt lại quyền mặc định cho các role hệ thống và role tiệm. Chạy lại sau khi: cập nhật code có module mới, bật hoặc tắt một module, hoặc `module.json` đổi quyền. Chạy bao nhiêu lần cũng được.
 
@@ -242,7 +331,7 @@ php artisan db:seed --class=RolesAndPermissionsSeeder --force
 
 Quyền đã sửa tay ở trang Vai trò cho các role này sẽ về lại mặc định trong `module.json`.
 
-## 8. Sao lưu hằng ngày
+### B8. Sao lưu hằng ngày
 
 Tạo user MySQL chỉ có quyền đọc để sao lưu, và file `/home/<user>/.my.cnf` (quyền `600`) chứa thông tin đăng nhập của nó, để mật khẩu không nằm trong lệnh:
 
@@ -283,7 +372,7 @@ crontab -e   # thêm dòng dưới: 2 giờ sáng mỗi ngày (giờ của VPS, 
 
 Thư mục `storage/app` hiện chưa có tệp người dùng tải lên. Khi có (ảnh, hóa đơn), thêm `rclone copy /var/www/salon/storage/app offsite:salon-files/` vào script.
 
-## 9. Khôi phục từ bản sao lưu
+### B9. Khôi phục từ bản sao lưu
 
 ```bash
 cd /var/www/salon
@@ -310,7 +399,7 @@ Tiêu chí xong của phase 1 yêu cầu thử khôi phục một lần trên st
 | -------- | ---------------- | ------- | --------- |
 |          |                  |         |           |
 
-## 10. Khi có sự cố
+### B10. Khi có sự cố
 
 | Hiện tượng                          | Xem ở đâu                                                            |
 | ----------------------------------- | -------------------------------------------------------------------- |
@@ -318,5 +407,5 @@ Tiêu chí xong của phase 1 yêu cầu thử khôi phục một lần trên st
 | Không nhận được email quên mật khẩu | `storage/logs/laravel.log`, trang nhật ký gửi của nhà cung cấp email |
 | Email đi chậm hoặc không đi         | `sudo supervisorctl status`, `storage/logs/worker.log`               |
 | Giao diện cũ sau khi cập nhật       | Chạy lại `npm run build` và `php artisan optimize`                   |
-| Mất quyền sau khi bật module        | Chạy lại `RolesAndPermissionsSeeder` (phần 7)                        |
+| Mất quyền sau khi bật module        | Chạy lại `RolesAndPermissionsSeeder` (phần B7)                       |
 | Passkey không chạy                  | `APP_URL` phải đúng tên miền và có `https`                           |
