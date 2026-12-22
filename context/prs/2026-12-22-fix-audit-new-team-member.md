@@ -1,7 +1,7 @@
 # Ghi người mới vào nhật ký của tiệm
 
 - **Nhánh**: `fix/audit-new-team-member`
-- **PR**: (cập nhật khi mở)
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/18
 - **Issue**: #14
 - **Trạng thái**: chờ review
 
