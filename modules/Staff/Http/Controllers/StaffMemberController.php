@@ -117,7 +117,10 @@ class StaffMemberController extends Controller
         /** @var array{name: string, phone?: string|null, email?: string|null, position: string, branch_id?: int|string|null, hired_on?: string|null} $data */
         $data = $request->validated();
 
-        $this->service->update($staff, $data, $request->boolean('is_active'), $this->serviceIds($request));
+        $this->service->update($staff, $data, $request->boolean('is_active'), [
+            ...$this->serviceIds($request),
+            ...$this->pausedServiceIds($staff),
+        ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Staff member updated.')]);
 
@@ -159,6 +162,20 @@ class StaffMemberController extends Controller
      * Staff always belong to a salon, so there is nothing to add until the
      * user works in one.
      */
+    /**
+     * Services this person can do that are off sale right now. The form
+     * only lists services on sale, so these would otherwise be dropped on
+     * every save and be gone when the service goes back on sale.
+     *
+     * @return list<int>
+     */
+    private function pausedServiceIds(StaffMember $staff): array
+    {
+        $onSale = array_column($this->services->optionsForSalon($staff->salon_id), 'id');
+
+        return array_values(array_diff($this->staff->serviceIds($staff), $onSale));
+    }
+
     private function salonId(): int
     {
         return $this->salon->id() ?? abort(404);
