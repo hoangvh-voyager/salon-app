@@ -40,21 +40,22 @@ Một phase chỉ "xong" khi có đủ:
 
 **Mục tiêu:** có một bản chạy trên mạng, giao diện tiếng Việt, ai làm gì đều có vết, để cho tiệm xem thử.
 
-**Tình trạng:** output 1, 2, 3, 5 đã merge (PR #4). Output 4 chờ Bee thuê VPS, tên miền và dịch vụ email theo `docs/deploy.md` phần 1.
+**Tình trạng:** output 1, 2, 3, 5 đã merge (PR #4). Output 4 đổi sang chạy bằng Docker (Bee, 22/12/2026): chưa thuê VPS, tên miền, dịch vụ email. Máy chủ thật có tên miền không bỏ, mà dời đến trước phase 8 (thử nghiệm với tiệm thật).
 
 **Output:**
 
 1. Giao diện tiếng Việt cho mọi trang hiện có (đăng nhập, Salons, Branches, Team, Services, Staff, Settings), dùng file ngôn ngữ của Laravel và một hàm dịch ở frontend; thông báo lỗi validation tiếng Việt. Ngôn ngữ theo `Q3`.
 2. Module `Audit`: ghi lại tạo, sửa, xóa trên tiệm, chi nhánh, dịch vụ, nhân viên, tài khoản trong tiệm (ai, lúc nào, đổi gì); trang Nhật ký cho chủ tiệm, lọc theo người và ngày; tiệm này không thấy nhật ký tiệm khác. Cách làm theo `Q5`.
 3. Seeder dữ liệu mẫu: 1 tiệm 2 chi nhánh, đủ 4 role, khoảng 20 dịch vụ, 8 nhân viên, theo loại tiệm ở `Q1`. Chạy bằng một lệnh.
-4. Bản staging có tên miền, HTTPS, sao lưu database hằng ngày, gửi được email (quên mật khẩu). Nơi chạy theo `Q4`.
+4. Bản staging chạy bằng Docker (`docker/compose.yaml`, phần A của `docs/deploy.md`): web, hàng đợi, lịch chạy, MySQL; email quên mật khẩu hiện trong Mailpit; sao lưu database hằng ngày bằng `docker/backup.sh`. Tên miền, HTTPS, dịch vụ email thật và sao lưu ra ngoài dời sang output 1 của phase 8.
 5. Tài liệu triển khai trong `docs/deploy.md`: cài mới, cập nhật, chạy seeder role, khôi phục từ bản sao lưu.
 
 **Tiêu chí xong:**
 
-- Mở staging trên điện thoại, đăng nhập bằng tài khoản chủ tiệm mẫu, mọi chữ trên các trang hiện có là tiếng Việt.
+- Mở bản Docker trên điện thoại cùng mạng, đăng nhập bằng tài khoản chủ tiệm mẫu, mọi chữ trên các trang hiện có là tiếng Việt.
 - Sửa giá một dịch vụ thì trang Nhật ký hiện đúng người, giờ, giá cũ và giá mới.
-- Xóa database staging rồi khôi phục từ bản sao lưu hôm qua thành công, ghi lại các bước trong `docs/deploy.md`.
+- Xóa database của bản Docker rồi khôi phục từ bản sao lưu hôm qua thành công, ghi lại lần thử trong `docs/deploy.md`.
+- Quên mật khẩu: email đặt lại hiện trong Mailpit và đặt lại được.
 
 ## Phase 2: Ca làm và khách hàng
 
@@ -171,7 +172,7 @@ Một phase chỉ "xong" khi có đủ:
 
 **Output:**
 
-1. Bản production riêng trên tên miền chính thức (`Q20`), sao lưu hằng ngày, theo dõi lỗi (ví dụ Sentry) và thời gian hoạt động.
+1. Bản production trên máy chủ thật với tên miền chính thức (`Q4`, `Q20`): HTTPS, dịch vụ gửi email thật, sao lưu hằng ngày ra nơi lưu trữ khác máy chủ, theo dõi lỗi (ví dụ Sentry) và thời gian hoạt động. Có thể chạy image Docker của phase 1. Cách làm ở phần B của `docs/deploy.md`; việc thuê, mua là của Bee và cần xong trước khi bắt đầu phase này.
 2. Chính sách bảo mật và điều khoản dùng thử bằng tiếng Việt, theo luật bảo vệ dữ liệu cá nhân hiện hành (số điện thoại khách là dữ liệu cá nhân).
 3. Hướng dẫn ngắn cho chủ tiệm và lễ tân (trang hoặc video), tài khoản mẫu.
 4. 2 đến 3 tiệm theo `Q2` dùng trong 4 tuần; ghi phản hồi hằng tuần vào `docs/pilot.md`.

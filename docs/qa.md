@@ -24,6 +24,7 @@ Trả lời: Theo gợi ý: tiếng Việt mặc định, giữ tiếng Anh, m�
 **Q4. Chạy staging và production ở đâu, ngân sách mỗi tháng bao nhiêu, đã có tên miền chưa?** (phase 1)
 Gợi ý: một VPS ở Việt Nam hoặc Singapore (khoảng 5 đến 10 USD mỗi tháng) dùng Laravel Forge hoặc tự cài, MySQL, sao lưu sang lưu trữ ngoài; một tên miền phụ cho staging.
 Trả lời: Theo gợi ý: VPS ở Việt Nam hoặc Singapore, 5 đến 10 USD mỗi tháng, tên miền phụ cho staging. Bee tự thuê VPS và tên miền. (Bee, 18/12/2026)
+Cập nhật: trước mắt chạy bằng Docker, chưa thuê VPS và email (Bee, 22/12/2026). Máy chủ thật dời đến trước phase 8.
 
 **Q5. Audit log: dùng gói `spatie/laravel-activitylog` hay tự viết?** (phase 1)
 Gợi ý: tự viết một bảng `audit_logs` và một trait cho model, vì cần gắn `salon_id` và lọc theo tiệm; ít phụ thuộc hơn. Nếu Bee muốn dùng gói thì mình cần Bee đồng ý trước khi cài.
@@ -120,8 +121,8 @@ Chạy trên staging với dữ liệu mẫu, trên một điện thoại và m�
 - [ ] Đăng nhập bằng chủ tiệm mẫu trên điện thoại; mọi trang hiện có hiển thị tiếng Việt, kể cả thông báo lỗi khi bỏ trống ô bắt buộc.
 - [ ] Sửa giá một dịch vụ, xóa một nhân viên; trang Nhật ký hiện đúng hai thao tác, đúng người, đúng giờ Việt Nam.
 - [ ] Đăng nhập bằng chủ tiệm khác; không thấy nhật ký của tiệm thứ nhất.
-- [ ] Quên mật khẩu: nhận được email, đặt lại được.
-- [ ] Khôi phục database từ bản sao lưu theo `docs/deploy.md`.
+- [ ] Quên mật khẩu: email hiện trong Mailpit (http://localhost:8026), đặt lại được.
+- [ ] Chạy bản Docker theo phần A của `docs/deploy.md`; sao lưu bằng `docker/backup.sh`, xóa dữ liệu, khôi phục lại.
 
 ### Phase 2
 
