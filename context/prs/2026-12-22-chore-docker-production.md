@@ -1,7 +1,7 @@
 # Chạy bản giống production bằng Docker
 
 - **Nhánh**: `chore/docker-production`
-- **PR**: (điền khi mở)
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/22
 - **Trạng thái**: chờ review
 
 ## Mục tiêu
