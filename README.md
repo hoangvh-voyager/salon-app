@@ -140,15 +140,15 @@ Giao diện mặc định là tiếng Việt; mỗi người đổi sang tiếng
 
 ## Biến môi trường
 
-| Biến                                          | Mặc định                                   | Ý nghĩa                                            |
-| --------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| `ADMIN_REGISTRATION`                          | `false`                                    | Bật trang đăng ký công khai                        |
-| `ADMIN_DEFAULT_ROLE`                          | `user`                                     | Role gán cho người tự đăng ký                      |
+| Biến                                          | Mặc định                                   | Ý nghĩa                                                                  |
+| --------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| `ADMIN_REGISTRATION`                          | `false`                                    | Bật trang đăng ký công khai                                              |
+| `ADMIN_DEFAULT_ROLE`                          | `user`                                     | Role gán cho người tự đăng ký                                            |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Super Admin / admin@example.com / password | Super admin đầu tiên do seeder tạo. Production từ chối mật khẩu mặc định |
-| `ADMIN_DEMO_DATA`                             | `false`                                    | Cho phép DemoSeeder chạy khi `APP_ENV=production` (chỉ staging) |
-| `MODULES_DISABLED`                            | (trống)                                    | Tắt cứng module cho server này, ví dụ `Roles,Blog` |
-| `APP_LOCALE`                                  | `vi`                                       | Ngôn ngữ mặc định (`vi` hoặc `en`)                 |
-| `APP_DISPLAY_TIMEZONE`                        | `Asia/Ho_Chi_Minh`                         | Múi giờ hiển thị; database luôn lưu UTC            |
+| `ADMIN_DEMO_DATA`                             | `false`                                    | Cho phép DemoSeeder chạy khi `APP_ENV=production` (chỉ staging)          |
+| `MODULES_DISABLED`                            | (trống)                                    | Tắt cứng module cho server này, ví dụ `Roles,Blog`                       |
+| `APP_LOCALE`                                  | `vi`                                       | Ngôn ngữ mặc định (`vi` hoặc `en`)                                       |
+| `APP_DISPLAY_TIMEZONE`                        | `Asia/Ho_Chi_Minh`                         | Múi giờ hiển thị; database luôn lưu UTC                                  |
 
 ## Kiến trúc module
 
