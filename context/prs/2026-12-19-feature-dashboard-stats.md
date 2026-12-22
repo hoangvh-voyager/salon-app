@@ -1,7 +1,7 @@
 # Dashboard thống kê cho salon và nền tảng
 
 - **Nhánh**: `feature/dashboard-stats`
-- **PR**: <chưa mở>
+- **PR**: https://github.com/hoangvh-voyager/salon-app/pull/23
 - **Trạng thái**: đang làm
 
 ## Mục tiêu
@@ -58,3 +58,8 @@ Dashboard cũ gần như trống với chủ tiệm (chỉ có câu chào) và c
 - Tên app ở sidebar vẫn là "Admin Base" (`APP_NAME` trong `.env`), không đổi trong nhánh này.
 - Phase 3/4: thay placeholder lịch hẹn, doanh thu bằng widget thật; khi đó bộ lọc chi nhánh có thêm ý nghĩa.
 - `docs/product.md` chưa nhắc dashboard; thêm nếu chủ dự án muốn.
+- Từ review trước khi mở PR (không chặn merge):
+    - Thêm test "module tắt thì widget biến mất" cho Staff, Audit, Salons, Users (mới chỉ có ở Catalog); test super admin chưa chọn tiệm cho Audit, Staff; super admin đã chọn tiệm; tiệm bị tắt thì dashboard không còn số của tiệm.
+    - Ô chờ lịch hẹn, doanh thu kiểm `hasAnyRole(SalonRoles::ALL)`, nên super admin đã chọn tiệm không thấy; cần chốt một cách.
+    - Bộ lọc chi nhánh vẫn hiện cho người không có widget nào theo chi nhánh (kỹ thuật viên).
+    - `AuditLogRepository::timesSince` tạo model cho từng dòng log; có thể dùng `toBase()->pluck('created_at')`.
