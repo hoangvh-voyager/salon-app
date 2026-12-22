@@ -34,7 +34,7 @@ docker compose -f docker/compose.yaml exec app php artisan db:seed --force
 
 - App: http://localhost:8080. Đăng nhập bằng `ADMIN_EMAIL` rồi đổi mật khẩu, sau đó xóa `ADMIN_PASSWORD` khỏi `docker/.env`.
 - Email (quên mật khẩu, mời nhân viên): http://localhost:8026.
-- Dữ liệu mẫu để xem thử: `docker compose -f docker/compose.yaml exec app php artisan db:seed --class=DemoSeeder --force` (tài khoản ở phần B6).
+- Dữ liệu mẫu để xem thử: `docker compose -f docker/compose.yaml exec app php artisan db:seed --class=DemoSeeder --force` (tài khoản ở phần B6). `docker/.env.example` để sẵn `ADMIN_DEMO_DATA=true` vì bản Docker đang là bản thử; đổi thành `false` trước khi tiệm thật dùng.
 
 Muốn gõ ngắn hơn: `alias dc='docker compose -f docker/compose.yaml'`, rồi `dc up -d`, `dc logs -f app`.
 
