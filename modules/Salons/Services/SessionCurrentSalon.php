@@ -36,7 +36,7 @@ class SessionCurrentSalon implements CurrentSalon
         $memberOf = $this->salons->idForMember($user->id);
 
         if ($memberOf !== null || ! $user->isSuperAdmin()) {
-            return $memberOf;
+            return $memberOf === null ? null : $this->activeId($memberOf);
         }
 
         $selected = session(self::SESSION_KEY);
@@ -45,7 +45,18 @@ class SessionCurrentSalon implements CurrentSalon
             return null;
         }
 
-        return $this->salons->find((int) $selected)?->id;
+        return $this->activeId((int) $selected);
+    }
+
+    /**
+     * Nobody works in a switched-off salon: its people see the "no salon"
+     * state until the platform switches it back on.
+     */
+    private function activeId(int $salonId): ?int
+    {
+        $salon = $this->salons->find($salonId);
+
+        return $salon instanceof Salon && $salon->is_active ? $salon->id : null;
     }
 
     public function summary(): ?array

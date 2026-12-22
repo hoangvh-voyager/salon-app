@@ -88,6 +88,8 @@ Tiệm hiện tại (`SessionCurrentSalon::id()`) được xác định như sau
 2. Super admin: tiệm đã chọn ở trang Salons, lưu trong session `salons.current`.
 3. Không có cả hai: `null`, các trang tiệm hiện "Bạn chưa làm việc ở salon nào".
 
+Tiệm đang tắt (`is_active = false`) không bao giờ là tiệm hiện tại, kể cả với người của tiệm và super admin đã chọn nó trước khi tắt. Bật lại tiệm thì mọi người làm việc tiếp như cũ.
+
 Muốn xem dữ liệu một tiệm: vào **Salon**, chọn **Làm việc ở salon này** ở tiệm đó. Tiệm đó có nhãn **Đang làm việc ở đây**. Lựa chọn mất khi đăng xuất hoặc hết session.
 
 `admin` không chọn tiệm được và không có quyền nghiệp vụ tiệm, nên không xem được dữ liệu tiệm.
