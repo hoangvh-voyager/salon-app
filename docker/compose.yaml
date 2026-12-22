@@ -1,0 +1,84 @@
+# Salon App on Docker: web, queue worker, scheduler, MySQL and Mailpit.
+#   cp docker/.env.example docker/.env   (then set APP_KEY and passwords)
+#   docker compose -f docker/compose.yaml up -d --build
+# Compose reads docker/.env both for the values below and for the app.
+# For development use Sail instead (compose.yaml at the repo root).
+
+name: salon-app-docker
+
+x-app: &app
+    image: salon-app:latest
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+        - app-storage:/var/www/html/storage
+    depends_on:
+        mysql:
+            condition: service_healthy
+        mailpit:
+            condition: service_started
+
+services:
+    app:
+        <<: *app
+        build:
+            context: ..
+            dockerfile: docker/Dockerfile
+        ports:
+            - '${APP_PORT:-8080}:80'
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://localhost/up']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+
+    queue:
+        <<: *app
+        user: www-data
+        command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+        environment:
+            RUN_MIGRATIONS: 'false'
+        depends_on:
+            app:
+                condition: service_healthy
+
+    scheduler:
+        <<: *app
+        user: www-data
+        command: php artisan schedule:work
+        environment:
+            RUN_MIGRATIONS: 'false'
+        depends_on:
+            app:
+                condition: service_healthy
+
+    mysql:
+        image: mysql:8.4
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: '${DB_DATABASE}'
+            MYSQL_USER: '${DB_USERNAME}'
+            MYSQL_PASSWORD: '${DB_PASSWORD}'
+            MYSQL_ROOT_PASSWORD: '${DB_ROOT_PASSWORD}'
+        volumes:
+            - mysql-data:/var/lib/mysql
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - 'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent'
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+    # Catches every email the app sends (password reset, invites) and shows
+    # it in a web page. Swap MAIL_* in docker/.env for a real SMTP service later.
+    mailpit:
+        image: axllent/mailpit:latest
+        restart: unless-stopped
+        ports:
+            - '${MAILPIT_PORT:-8026}:8025'
+
+volumes:
+    app-storage:
+    mysql-data:
